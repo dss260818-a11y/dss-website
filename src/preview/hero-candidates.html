@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>홈 메인 시안 10종 | DSS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+/* ===== 시안 비교 페이지 전용 ===== */
+body { background: #d9dee5; }
+.pv-top { position: sticky; top: 0; z-index: 90; background: #111a26; color: #fff; padding: 12px var(--gutter); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.pv-top h1 { font-size: 15px; font-weight: 800; margin-right: 8px; }
+.pv-top nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-top a { font-size: 13px; font-weight: 700; color: #cfd8e3; text-decoration: none; padding: 4px 10px; border: 1px solid #34465e; border-radius: 999px; }
+.pv-top a:hover { border-color: var(--accent); color: #fff; }
+.pv-top a.rec { border-color: var(--accent); color: #fff; }
+.pv-intro { max-width: var(--wrap); margin: 0 auto; padding: 24px var(--gutter) 8px; font-size: 14px; color: #334; }
+.cand { margin: 28px auto 0; max-width: 1600px; background: #fff; box-shadow: 0 10px 40px rgba(11,22,36,.18); scroll-margin-top: 64px; }
+.cand:last-of-type { margin-bottom: 60px; }
+.cand-label { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 14px var(--gutter); background: #f4f6f8; border-bottom: 1px solid var(--line); }
+.cand-label b { font-size: 18px; font-weight: 800; color: var(--navy-900); }
+.cand-label b span { color: var(--accent-ink); margin-right: 6px; }
+.cand-label p { font-size: 14px; color: var(--char-600); flex: 1 1 320px; }
+.cand-label .tag { font-size: 12px; font-weight: 800; color: #fff; background: var(--accent); padding: 2px 8px; border-radius: 3px; }
+.cand .site-header { position: relative; }
+.lang-mock { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--navy-900); white-space: nowrap; }
+@media (max-width: 1024px) { .lang-mock { margin-left: auto; } }
+
+/* ===== 공통: 세계지도 이미지 (2000×526, 원본 비율 유지) ===== */
+.map { display: block; width: 100%; height: auto; background: #0b1a33; }
+.map-wrap { position: relative; background: #0b1a33; }
+.axes-row { display: grid; grid-template-columns: repeat(3, 1fr); }
+.axes-row .ax { padding: 22px 24px; display: flex; gap: 12px; align-items: baseline; }
+.axes-row .ax + .ax { border-left: 1px solid rgba(255,255,255,.14); }
+.axes-row .no { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+.axes-row strong { display: block; font-size: 18px; }
+.axes-row .d { font-size: 14px; opacity: .72; }
+.on-navy { background: var(--navy-900); color: #fff; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 1. 원본 배너형 */
+.c1-hero { padding-block: 56px 0; }
+.c1-hero h2 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 800; line-height: 1.25; margin-bottom: 14px; }
+.c1-hero h2 em { font-style: normal; color: var(--accent); }
+.c1-hero .lead { color: #b7c3d2; margin-bottom: 26px; }
+.c1-hero .axes-row { margin-top: 48px; border-top: 1px solid rgba(255,255,255,.12); }
+.c1-hero .axes-row .ax:first-child { padding-left: 0; }
+
+/* 2. MORE 자리 CTA형 — 버튼이 있던 위치(가로 24.5%, 세로 72%)에 실제 문구·버튼 */
+.c2-cta { position: absolute; left: 24.5%; top: 66%; width: min(560px, 60%); }
+.c2-cta p { display: inline-block; color: #fff; font-size: clamp(13px, 1.15vw, 17px); font-weight: 600; margin-bottom: 12px; padding: 4px 10px; border-radius: 4px; background: rgba(8,18,34,.62); }
+.c2-cta .btn { padding: 10px 18px; }
+.c2-cta .btn-ghost { color: #fff; border-color: rgba(255,255,255,.6); background: rgba(11,22,36,.35); }
+
+/* 3. 3축 오버레이형 */
+.c3-band { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(11,22,36,.25), rgba(11,22,36,.88)); color: #fff; }
+.c3-band .axes-row .ax:first-child { padding-left: 0; }
+
+/* 4. 카드 겹침형 */
+.c4-cards { position: relative; margin-top: -72px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding-bottom: 56px; }
+.c4-card { background: #fff; border-radius: 8px; box-shadow: 0 14px 34px rgba(11,22,36,.16); padding: 24px; border-top: 3px solid var(--accent); text-decoration: none; display: flex; flex-direction: column; gap: 6px; }
+.c4-card .no { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); }
+.c4-card h3 { font-size: 20px; }
+.c4-card p { font-size: 14px; color: var(--char-600); }
+.c4-card .more { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--navy-900); }
+
+/* 5. 좌우 분할형 */
+.c5 { display: grid; grid-template-columns: 5fr 7fr; min-height: 460px; }
+.c5-text { background: var(--navy-900); color: #fff; padding: 48px clamp(20px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; }
+.c5-text h2 { font-size: clamp(26px, 3vw, 40px); font-weight: 800; line-height: 1.25; margin-bottom: 14px; }
+.c5-text h2 em { font-style: normal; color: var(--accent); }
+.c5-text .lead { color: #b7c3d2; margin-bottom: 24px; font-size: 16px; }
+.c5-img { position: relative; overflow: hidden; background: #0b1a33; }
+.c5-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 32% 50%; }
+
+/* 6. 박스형 */
+.c6 { background: #fff; padding-block: 44px 56px; }
+.c6-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 20px; }
+.c6-head h2 { font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; line-height: 1.3; }
+.c6 .map { border-radius: 12px; box-shadow: 0 16px 40px rgba(11,22,36,.18); }
+.c6-axes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+.c6-axes div { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.c6-axes .no { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); }
+.c6-axes strong { display: block; font-size: 17px; margin: 2px 0; }
+.c6-axes span.d { font-size: 14px; color: var(--char-600); }
+
+/* 7. 풀스크린 커버형 */
+.c7 { position: relative; height: min(78vh, 720px); min-height: 460px; overflow: hidden; background: #0b1a33; }
+.c7 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 34% 30%; }
+.c7::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,22,36,0) 45%, rgba(11,22,36,.92) 88%); }
+.c7-copy { position: absolute; left: 0; right: 0; bottom: 36px; z-index: 1; color: #fff; }
+.c7-copy .inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; }
+.c7-copy h2 { font-size: clamp(24px, 3vw, 38px); font-weight: 800; line-height: 1.3; }
+.c7-copy h2 em { font-style: normal; color: var(--accent); }
+
+/* 8. 수치 배지형 */
+.c8-stats { position: absolute; right: 3.5%; bottom: 9%; display: flex; gap: 10px; }
+.c8-stat { background: rgba(11,22,36,.78); border: 1px solid rgba(255,255,255,.18); border-top: 2px solid var(--accent); color: #fff; padding: 12px 16px; border-radius: 6px; min-width: 132px; backdrop-filter: blur(3px); }
+.c8-stat b { display: block; font-size: clamp(20px, 2vw, 28px); font-weight: 800; line-height: 1.1; }
+.c8-stat b small { font-size: .55em; margin-left: 2px; }
+.c8-stat span { font-size: 12px; color: #b7c3d2; }
+
+/* 9. 퀵메뉴형 */
+.c9-menu { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--navy-900); }
+.c9-menu a { color: #fff; text-decoration: none; padding: 22px 24px; border-left: 1px solid rgba(255,255,255,.1); display: flex; justify-content: space-between; align-items: center; gap: 10px; transition: background .15s; }
+.c9-menu a:first-child { border-left: 0; }
+.c9-menu a:hover { background: var(--accent); }
+.c9-menu small { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: #8d9bb0; margin-bottom: 2px; }
+.c9-menu a:hover small { color: #fff; }
+.c9-menu strong { font-size: 17px; }
+.c9-menu .arr { font-size: 20px; opacity: .7; }
+
+/* 10. 브랜드 톤 보정형 */
+.c10 { position: relative; }
+.c10 .map { filter: saturate(.8) brightness(.92); }
+.c10::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,22,36,.45), rgba(11,22,36,.1) 70%); pointer-events: none; }
+.c10-mark { position: absolute; left: 24.7%; top: 53%; z-index: 1; }
+.c10-mark i { display: block; width: 56px; height: 4px; background: var(--accent); margin-bottom: 12px; }
+.c10-mark p { color: #fff; font-size: clamp(13px, 1.25vw, 18px); font-weight: 700; letter-spacing: .02em; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.c10-under { padding-block: 26px; border-bottom: 1px solid var(--line); }
+.c10-under .axes-row .ax:first-child { padding-left: 0; }
+.c10-under .axes-row .ax + .ax { border-left-color: var(--line); }
+
+/* ===== 모바일: 이미지 위 겹침 요소는 이미지 아래로 ===== */
+@media (max-width: 860px) {
+  .c2-cta, .c3-band, .c8-stats, .c10-mark { position: static; width: auto; }
+  .c2-cta { background: var(--navy-900); padding: 20px var(--gutter) 24px; }
+  .c2-cta p { font-size: 15px; text-shadow: none; }
+  .c3-band { background: var(--navy-900); }
+  .c8-stats { background: var(--navy-900); padding: 16px var(--gutter); flex-wrap: wrap; }
+  .c8-stat { flex: 1 1 140px; }
+  .c10-mark { background: var(--navy-900); padding: 18px var(--gutter); }
+  .c10::before { display: none; }
+  .axes-row, .c6-axes, .c4-cards { grid-template-columns: 1fr; }
+  .axes-row .ax, .axes-row .ax:first-child { padding: 14px 0; }
+  .axes-row .ax + .ax { border-left: 0; border-top: 1px solid rgba(255,255,255,.14); }
+  .c10-under .axes-row .ax + .ax { border-top-color: var(--line); }
+  .c4-cards { margin-top: 20px; }
+  .c5 { grid-template-columns: 1fr; }
+  .c5-img { aspect-ratio: 16 / 10; }
+  .c9-menu { grid-template-columns: 1fr 1fr; }
+  .c9-menu a:nth-child(3) { border-left: 0; }
+  .c9-menu a { border-top: 1px solid rgba(255,255,255,.1); padding: 16px; }
+  .c7 { height: 70vh; }
+  .c7 img { object-position: 30% 30%; }
+}
+</style>
+</head>
+<body>
+
+<div class="pv-top">
+  <h1>홈 메인 시안 10종</h1>
+  <nav>
+    <a href="#c1">1 원본 배너</a><a class="rec" href="#c2">2 MORE 자리 CTA ★</a><a href="#c3">3 3축 오버레이</a><a href="#c4">4 카드 겹침</a><a href="#c5">5 좌우 분할</a>
+    <a href="#c6">6 박스형</a><a href="#c7">7 풀스크린</a><a href="#c8">8 수치 배지</a><a href="#c9">9 퀵메뉴</a><a href="#c10">10 톤 보정</a>
+  </nav>
+</div>
+<p class="pv-intro">dss21.com 메인 세계지도 이미지(MORE 버튼 제거본)를 새 홈페이지 첫 화면에 넣은 시안입니다. 각 시안은 실제 사이트 헤더·글꼴·색상으로 그렸고, 창 너비를 줄이면 모바일 배치도 확인할 수 있습니다. 마음에 드는 번호를 알려 주시면 한국어·中文·日本語 홈에 적용합니다.</p>
+
+<!-- 1 -->
+<section class="cand" id="c1">
+  <div class="cand-label"><b><span>안 1</span>원본 배너형</b><p>지도 이미지를 원본 비율 그대로 헤더 아래 전체 폭에 두고, 기존 첫 화면 문구와 3개 사업 축을 그 아래에 이어 배치.</p></div>
+  <div data-header></div>
+  <img class="map" src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+  <div class="on-navy c1-hero">
+    <div class="wrap">
+      <h2>공급에서 끝나지 않습니다.<br><em>수리와 현장</em>까지 책임집니다.</h2>
+      <p class="lead">RF 장비 공급부터 고객 대응, 수리, 필드 서비스까지 한 창구에서 해결합니다.</p>
+      <div class="btns"><a class="btn" href="../ko/repair.html">수리 서비스 안내</a><a class="btn btn-ghost" href="../ko/products.html">취급제품 보기</a></div>
+      <div class="axes-row">
+        <div class="ax"><span class="no">01</span><div><strong>판매</strong><span class="d">RF 장비 수입·공급</span></div></div>
+        <div class="ax"><span class="no">02</span><div><strong>수리</strong><span class="d">KYOSAN RF Generator · Matching Box · T/C</span></div></div>
+        <div class="ax"><span class="no">03</span><div><strong>필드 서비스</strong><span class="d">현장 출장 설치·점검·유지보수</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="cand" id="c2">
+  <div class="cand-label"><b><span>안 2</span>MORE 자리 CTA형</b><span class="tag">추천</span><p>원래 MORE 버튼이 있던 자리에 실제로 누를 수 있는 한 줄 소개와 버튼 2개를 배치. 이미지 구성은 그대로 살리면서 3개 국어로 바뀌는 글자를 쓸 수 있음.</p></div>
+  <div data-header></div>
+  <div class="map-wrap">
+    <img class="map" src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+    <div class="c2-cta">
+      <p>RF 장비 판매부터 수리, 필드 서비스까지 한 창구에서.</p>
+      <div class="btns"><a class="btn" href="../ko/repair.html">수리 서비스 안내</a><a class="btn btn-ghost" href="../ko/products.html">취급제품 보기</a></div>
+    </div>
+  </div>
+  <div class="on-navy"><div class="wrap axes-row">
+    <div class="ax" style="padding-left:0"><span class="no">01</span><div><strong>판매</strong><span class="d">RF 장비 수입·공급</span></div></div>
+    <div class="ax"><span class="no">02</span><div><strong>수리</strong><span class="d">KYOSAN RF Generator · Matching Box · T/C</span></div></div>
+    <div class="ax"><span class="no">03</span><div><strong>필드 서비스</strong><span class="d">현장 출장 설치·점검·유지보수</span></div></div>
+  </div></div>
+</section>
+
+<!-- 3 -->
+<section class="cand" id="c3">
+  <div class="cand-label"><b><span>안 3</span>3축 오버레이형</b><p>지도 하단에 반투명 남색 띠를 겹쳐 판매·수리·필드 서비스 3개 축을 이미지 안에서 바로 보여 줌. 첫 화면이 가장 짧고 간결.</p></div>
+  <div data-header></div>
+  <div class="map-wrap">
+    <img class="map" src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+    <div class="c3-band"><div class="wrap axes-row">
+      <a class="ax" href="../ko/products.html" style="color:inherit;text-decoration:none"><span class="no">01</span><div><strong>판매 →</strong><span class="d">RF 장비 수입·공급</span></div></a>
+      <a class="ax" href="../ko/repair.html" style="color:inherit;text-decoration:none"><span class="no">02</span><div><strong>수리 →</strong><span class="d">KYOSAN RF Generator · Matching Box · T/C</span></div></a>
+      <a class="ax" href="../ko/field-service.html" style="color:inherit;text-decoration:none"><span class="no">03</span><div><strong>필드 서비스 →</strong><span class="d">현장 출장 설치·점검·유지보수</span></div></a>
+    </div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="cand" id="c4">
+  <div class="cand-label"><b><span>안 4</span>카드 겹침형</b><p>지도 아래쪽에 3개 사업 카드를 반쯤 겹쳐 올림. 입체감이 있고 각 사업 페이지로 바로 들어가는 동선이 분명함.</p></div>
+  <div data-header></div>
+  <img class="map" src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+  <div style="background:var(--bg-soft)"><div class="wrap c4-cards">
+    <a class="c4-card" href="../ko/products.html"><span class="no">01 · SALES</span><h3>판매</h3><p>RF 장비 수입·공급</p><span class="more">취급제품 →</span></a>
+    <a class="c4-card" href="../ko/repair.html"><span class="no">02 · REPAIR</span><h3>수리 서비스</h3><p>KYOSAN RF Generator · Matching Box · T/C, 평균 4주</p><span class="more">수리 서비스 →</span></a>
+    <a class="c4-card" href="../ko/field-service.html"><span class="no">03 · FIELD SERVICE</span><h3>필드 서비스</h3><p>현장 출장 설치·점검·유지보수</p><span class="more">필드 서비스 →</span></a>
+  </div></div>
+</section>
+
+<!-- 5 -->
+<section class="cand" id="c5">
+  <div class="cand-label"><b><span>안 5</span>좌우 분할형</b><p>왼쪽은 한국어 문구·버튼, 오른쪽은 지도 이미지. 문구를 크게 보여 줄 수 있고, 이미지는 문구(BUSINESS NETWORKING)가 보이도록 잘라 씀.</p></div>
+  <div data-header></div>
+  <div class="c5">
+    <div class="c5-text">
+      <p class="eyebrow">RF Equipment · Sales / Repair / Field Service</p>
+      <h2>공급에서 끝나지 않습니다.<br><em>수리와 현장</em>까지 책임집니다.</h2>
+      <p class="lead">RF 장비 공급부터 고객 대응, 수리, 필드 서비스까지 한 창구에서 해결합니다.</p>
+      <div class="btns"><a class="btn" href="../ko/repair.html">수리 서비스 안내</a><a class="btn btn-ghost" href="../ko/products.html">취급제품 보기</a></div>
+    </div>
+    <div class="c5-img"><img src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD."></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="cand" id="c6">
+  <div class="cand-label"><b><span>안 6</span>박스형</b><p>흰 바탕 위, 본문 폭 안에 지도를 둥근 모서리 카드로 배치. 가장 차분하고 정보형 B2B 사이트에 어울림.</p></div>
+  <div data-header></div>
+  <div class="c6"><div class="wrap">
+    <div class="c6-head">
+      <h2>판매 · 수리 · 필드 서비스,<br>전 영역을 책임지는 DSS</h2>
+      <div class="btns"><a class="btn" href="../ko/repair.html">수리 서비스 안내</a><a class="btn btn-ghost" href="../ko/products.html">취급제품 보기</a></div>
+    </div>
+    <img class="map" src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+    <div class="c6-axes">
+      <div><span class="no">01</span><strong>판매</strong><span class="d">RF 장비 수입·공급</span></div>
+      <div><span class="no">02</span><strong>수리</strong><span class="d">KYOSAN RF Generator · Matching Box · T/C</span></div>
+      <div><span class="no">03</span><strong>필드 서비스</strong><span class="d">현장 출장 설치·점검·유지보수</span></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 7 -->
+<section class="cand" id="c7">
+  <div class="cand-label"><b><span>안 7</span>풀스크린 커버형</b><p>지도를 화면 높이 가득 채우고 아래쪽을 남색으로 어둡게 흐려 문구를 얹음. 가장 임팩트가 크지만 이미지 좌우가 일부 잘림.</p></div>
+  <div data-header></div>
+  <div class="c7">
+    <img src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+    <div class="c7-copy"><div class="wrap inner">
+      <h2>판매에서 수리, <em>현장까지</em><br>한 창구에서 책임집니다.</h2>
+      <div class="btns"><a class="btn" href="../ko/repair.html">수리 서비스 안내</a><a class="btn btn-ghost" href="../ko/products.html">취급제품 보기</a></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="cand" id="c8">
+  <div class="cand-label"><b><span>안 8</span>수치 배지형</b><p>지도 오른쪽 아래에 회사의 강점 수치를 배지로 표시 — 2006년 창립, 평균 4주 수리, 정기 계측기 교정. 신뢰감을 숫자로 전달.</p></div>
+  <div data-header></div>
+  <div class="map-wrap">
+    <img class="map" src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+    <div class="c8-stats">
+      <div class="c8-stat"><b>2006</b><span>창립</span></div>
+      <div class="c8-stat"><b>4<small>주</small></b><span>평균 수리 기간</span></div>
+      <div class="c8-stat"><b>정기</b><span>계측기 교정</span></div>
+    </div>
+  </div>
+  <div class="on-navy"><div class="wrap axes-row">
+    <div class="ax" style="padding-left:0"><span class="no">01</span><div><strong>판매</strong><span class="d">RF 장비 수입·공급</span></div></div>
+    <div class="ax"><span class="no">02</span><div><strong>수리</strong><span class="d">KYOSAN RF Generator · Matching Box · T/C</span></div></div>
+    <div class="ax"><span class="no">03</span><div><strong>필드 서비스</strong><span class="d">현장 출장 설치·점검·유지보수</span></div></div>
+  </div></div>
+</section>
+
+<!-- 9 -->
+<section class="cand" id="c9">
+  <div class="cand-label"><b><span>안 9</span>퀵메뉴형</b><p>지도 바로 아래에 주요 메뉴 4개를 타일로 붙임(기존 dss21.com 메인의 아이콘 메뉴와 비슷한 구성). 마우스를 올리면 포인트 색으로 강조.</p></div>
+  <div data-header></div>
+  <img class="map" src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+  <nav class="c9-menu" aria-label="바로가기">
+    <a href="../ko/about.html"><span><small>ABOUT</small><strong>회사소개</strong></span><span class="arr">→</span></a>
+    <a href="../ko/products.html"><span><small>PRODUCTS</small><strong>취급제품</strong></span><span class="arr">→</span></a>
+    <a href="../ko/repair.html"><span><small>REPAIR</small><strong>수리 서비스</strong></span><span class="arr">→</span></a>
+    <a href="../ko/field-service.html"><span><small>FIELD SERVICE</small><strong>필드 서비스</strong></span><span class="arr">→</span></a>
+  </nav>
+</section>
+
+<!-- 10 -->
+<section class="cand" id="c10">
+  <div class="cand-label"><b><span>안 10</span>브랜드 톤 보정형</b><p>이미지 색을 사이트의 남색 톤에 맞게 살짝 눌러 주고, 영문 문구 아래에 포인트 색 선과 한글 한 줄만 더한 미니멀 구성.</p></div>
+  <div data-header></div>
+  <div class="map-wrap c10">
+    <img class="map" src="../assets/img/home-worldmap.jpg" alt="세계 지도 위 비즈니스 네트워크 — BUSINESS NETWORKING DSS CO., LTD.">
+    <div class="c10-mark"><i></i><p>판매 · 수리 · 필드 서비스 — RF 장비의 전 영역을 책임집니다</p></div>
+  </div>
+  <div class="c10-under"><div class="wrap axes-row" style="color:var(--char-900)">
+    <div class="ax"><span class="no" style="color:var(--accent-ink)">01</span><div><strong>판매</strong><span class="d">RF 장비 수입·공급</span></div></div>
+    <div class="ax"><span class="no" style="color:var(--accent-ink)">02</span><div><strong>수리</strong><span class="d">KYOSAN RF Generator · Matching Box · T/C</span></div></div>
+    <div class="ax"><span class="no" style="color:var(--accent-ink)">03</span><div><strong>필드 서비스</strong><span class="d">현장 출장 설치·점검·유지보수</span></div></div>
+  </div></div>
+</section>
+
+<script>
+// 각 시안에 실제 사이트와 같은 헤더를 넣음 (시안 비교용)
+var HEADER = '<header class="site-header"><div class="wrap header-inner">' +
+  '<a class="brand-link" href="../ko/index.html"><span class="wordmark"><span class="wm-main">DSS</span><span class="wm-sub">RF Sales · Repair · Field Service</span></span></a>' +
+  '<nav class="gnb"><ul>' +
+  ['about:회사소개', 'products:취급제품', 'repair:수리 서비스', 'field-service:필드 서비스', 'resources:자료실', 'careers:채용', 'contact:연락처']
+    .map(function (s) { var p = s.split(':'); return '<li><a href="../ko/' + p[0] + '.html">' + p[1] + '</a></li>'; }).join('') +
+  '</ul></nav><span class="lang-mock">한국어 ▾</span>' +
+  '<span class="menu-btn" aria-hidden="true"><span class="bars"></span></span></div></header>';
+document.querySelectorAll('[data-header]').forEach(function (el) { el.outerHTML = HEADER; });
+</script>
+</body>
+</html>

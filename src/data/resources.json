@@ -1,0 +1,15 @@
+{
+  "_comment": "자료실 목록. file은 assets/files/ 기준 경로(언어별 파일이 다르면 {ko, zh, ja}). 파일이 실제로 없으면 '파일 준비중'으로 표시되고 다운로드 버튼이 비활성화됩니다.",
+  "categories": [
+    { "id": "catalog", "name": { "ko": "카탈로그", "zh": "产品目录", "ja": "カタログ" } },
+    { "id": "datasheet", "name": { "ko": "데이터시트", "zh": "数据表", "ja": "データシート" } },
+    { "id": "manual", "name": { "ko": "매뉴얼", "zh": "使用手册", "ja": "マニュアル" } }
+  ],
+  "items": [
+    { "category": "catalog", "brand": "DSS", "title": { "ko": "[회사 카탈로그 제목]", "zh": "[公司目录名称]", "ja": "[会社カタログ名]" }, "file": "dss-catalog.pdf", "date": "[YYYY-MM]" },
+    { "category": "catalog", "brand": "KYOSAN", "title": { "ko": "[KYOSAN 제품 카탈로그 제목]", "zh": "[KYOSAN 产品目录名称]", "ja": "[KYOSAN 製品カタログ名]" }, "file": "kyosan-catalog.pdf", "date": "[YYYY-MM]" },
+    { "category": "datasheet", "brand": "KYOSAN", "title": { "ko": "[RF Generator 데이터시트 제목]", "zh": "[RF Generator 数据表名称]", "ja": "[RF Generator データシート名]" }, "file": "kyosan-rfg-datasheet.pdf", "date": "[YYYY-MM]" },
+    { "category": "datasheet", "brand": "KYOSAN", "title": { "ko": "[Matching Box 데이터시트 제목]", "zh": "[Matching Box 数据表名称]", "ja": "[Matching Box データシート名]" }, "file": "kyosan-mb-datasheet.pdf", "date": "[YYYY-MM]" },
+    { "category": "manual", "brand": "KYOSAN", "title": { "ko": "[매뉴얼 제목]", "zh": "[手册名称]", "ja": "[マニュアル名]" }, "file": "kyosan-manual.pdf", "date": "[YYYY-MM]" }
+  ]
+}

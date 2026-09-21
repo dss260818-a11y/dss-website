@@ -1,0 +1,69 @@
+{
+  "lang": "zh",
+  "htmlLang": "zh-CN",
+  "label": "简体中文",
+  "tagline": "从销售到维修与现场服务",
+  "nav": {
+    "about": "公司简介",
+    "products": "产品",
+    "repair": "维修服务",
+    "field": "现场服务",
+    "resources": "资料下载",
+    "careers": "招聘",
+    "contact": "联系我们"
+  },
+  "langSwitch": {
+    "label": "选择语言",
+    "soon": "准备中"
+  },
+  "menu": "菜单",
+  "skip": "跳到正文",
+  "footer": {
+    "companyLabel": "公司名称",
+    "company": "DSS株式会社",
+    "ceo": "代表",
+    "bizNo": "企业登记号",
+    "address": "地址",
+    "tel": "电话",
+    "email": "邮箱",
+    "copy": "All rights reserved."
+  },
+  "common": {
+    "download": "下载",
+    "fileSoon": "文件准备中",
+    "all": "全部",
+    "search": "搜索",
+    "noResult": "没有符合条件的项目。"
+  },
+  "ui": {
+    "homeAria": "DSS 首页",
+    "gnbAria": "主菜单",
+    "photo": "照片",
+    "mapTitle": "地图区域",
+    "mapHelp": "在 src/data/site.json 的 mapEmbedUrl 中填写地图嵌入（embed）URL",
+    "mapIframe": "交通地图",
+    "brand": "品牌",
+    "category": "品类",
+    "brandsTitle": "代理品牌",
+    "productsTitle": "产品列表",
+    "repairTarget": "可提供维修服务 →",
+    "resSearch": "按资料名称、品牌搜索",
+    "resHead": [
+      "分类",
+      "资料名称",
+      "品牌",
+      "日期"
+    ],
+    "status": {
+      "open": "招聘中",
+      "always": "常年招聘",
+      "closed": "已截止"
+    },
+    "always": "常年",
+    "applyTitle": "应聘方式",
+    "applyBody": "请将简历和自我介绍（格式不限）发送至以下邮箱，并在邮件标题中注明应聘职位。",
+    "applyNote": "[提交材料及后续联系方式说明 · 1~2行]",
+    "back": "← 返回列表",
+    "tbdTitle": "待确认项目 · 确认后替换"
+  }
+}

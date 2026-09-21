@@ -1,0 +1,354 @@
+// DSS 웹사이트 빌드 스크립트 (외부 의존성 없음)
+//   node build.mjs   → dist/ 생성
+// 언어 추가: src/i18n/<lang>.json 과 src/pages/<lang>/ 를 만들면 dist/<lang>/ 가 자동 생성된다.
+// 데이터(src/data/*.json)의 문자열 값은 "모든 언어 공통" 문자열 또는 { "ko": …, "zh": …, "ja": … } 객체.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const SRC = path.join(ROOT, 'src');
+const DIST = path.join(ROOT, 'dist');
+const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// 언어 순서 = 헤더 언어 메뉴 순서. src/i18n + src/pages 가 모두 있는 언어만 빌드된다.
+const LANG_ORDER = ['ko', 'zh', 'ja', 'en'];
+const DEFAULT_LANG = 'ko';
+// 메뉴에 '준비중'으로만 노출할 언어 (영문 페이지는 이번 범위 제외)
+const PLANNED = [{ lang: 'en', htmlLang: 'en', label: 'English' }];
+const LANGS = LANG_ORDER.filter(l =>
+  fs.existsSync(path.join(SRC, 'i18n', l + '.json')) && fs.existsSync(path.join(SRC, 'pages', l)));
+const I18N = Object.fromEntries(LANGS.map(l => [l, readJSON(path.join(SRC, 'i18n', l + '.json'))]));
+
+const site = readJSON(path.join(SRC, 'data', 'site.json'));
+const products = readJSON(path.join(SRC, 'data', 'products.json'));
+const resources = readJSON(path.join(SRC, 'data', 'resources.json'));
+const careers = readJSON(path.join(SRC, 'data', 'careers.json'));
+
+// 다국어 값 해석: 문자열이면 공통, 객체면 해당 언어 → 기본 언어 순
+const L = (v, lang) => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[lang] ?? v[DEFAULT_LANG] ?? '') : (v ?? '');
+
+// 페이지 정의: file = URL 파일명, nav = i18n nav 키. 배열 순서가 메뉴 순서.
+// header: false → 헤더 메뉴에서만 빼고 푸터·본문 링크는 유지 (레드팀 07)
+const PAGES = [
+  { file: 'index', nav: null },
+  { file: 'about', nav: 'about' },
+  { file: 'products', nav: 'products' },
+  { file: 'repair', nav: 'repair', header: false },
+  { file: 'field-service', nav: 'field', header: false },
+  { file: 'resources', nav: 'resources' },
+  { file: 'careers', nav: 'careers' },
+  { file: 'contact', nav: 'contact' },
+];
+
+const hasAsset = (rel) => !!rel && fs.existsSync(path.join(ROOT, 'assets', rel));
+const findImg = (slot) => ['jpg', 'jpeg', 'png', 'webp'].map(e => `img/${slot}.${e}`).find(hasAsset);
+
+// ---------- 공통 조각 ----------
+const FOUNDED = 2006;
+// 회사 로고 이미지 (assets/img/logo.png). 파일이 없으면 글자 워드마크로 대체.
+const wordmark = (t, base, cls = '') => hasAsset('img/logo.png')
+  ? `<span class="wordmark ${cls}"><img class="wm-img" src="${base}assets/img/logo.png" alt="${esc(t.footer.company)} DSS Co., Ltd." width="230" height="62"></span>`
+  : `<span class="wordmark ${cls}"><span class="wm-main">DSS</span><span class="wm-sub">${esc(t.footer.company)} · Since ${FOUNDED}</span></span>`;
+const ICON_GLOBE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>';
+const ICON_CHEV = '<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+// relPath: 언어 폴더 기준 현재 페이지 경로 (예: 'repair', 'careers/field-engineer') → 언어 전환 시 같은 페이지로 이동
+function header(t, cur, base, lang, relPath) {
+  const items = PAGES.filter(p => p.nav && p.header !== false).map(p =>
+    `<li><a href="${base}${lang}/${p.file}.html"${cur === p.file ? ' aria-current="page"' : ''}>${esc(t.nav[p.nav])}</a></li>`).join('');
+  const opts = [
+    ...LANGS.map(l => ({ lang: l, htmlLang: I18N[l].htmlLang, label: I18N[l].label, live: true })),
+    ...PLANNED.filter(p => !LANGS.includes(p.lang)),
+  ].map(l => l.live
+    ? `<li><a href="${base}${l.lang}/${relPath}.html" hreflang="${l.htmlLang}" lang="${l.htmlLang}" data-set-lang="${l.lang}"${l.lang === lang ? ' aria-current="true"' : ''}>${esc(l.label)}</a></li>`
+    : `<li><span class="lang-soon" lang="${l.htmlLang}">${esc(l.label)} <small>${esc(t.langSwitch.soon)}</small></span></li>`).join('');
+  return `<a class="skip" href="#main">${esc(t.skip)}</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-link" href="${base}${lang}/index.html" aria-label="${esc(t.ui.homeAria)}">${wordmark(t, base)}</a>
+    <nav class="gnb" id="gnb" aria-label="${esc(t.ui.gnbAria)}"><ul>${items}</ul></nav>
+    <details class="lang">
+      <summary aria-label="${esc(t.langSwitch.label)}: ${esc(t.label)}">${ICON_GLOBE}<span class="lang-cur">${esc(t.label)}</span>${ICON_CHEV}</summary>
+      <ul class="lang-menu">${opts}</ul>
+    </details>
+    <button class="menu-btn" type="button" aria-controls="gnb" aria-expanded="false"><span class="bars" aria-hidden="true"></span><span class="sr">${esc(t.menu)}</span></button>
+  </div>
+</header>`;
+}
+
+// 푸터 (레드팀 14): 워드마크 + Since 2006 / 메뉴 / 회사정보 한두 줄 / 언어 링크
+function footer(t, base, lang, relPath) {
+  const f = t.footer;
+  const item = (k, v) => `<span><em>${esc(k)}</em> ${esc(v)}</span>`;
+  const links = PAGES.filter(p => p.nav).map(p => `<li><a href="${base}${lang}/${p.file}.html">${esc(t.nav[p.nav])}</a></li>`).join('');
+  const langs = LANGS.map(l => `<a href="${base}${l}/${relPath}.html" hreflang="${I18N[l].htmlLang}" lang="${I18N[l].htmlLang}" data-set-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(I18N[l].label)}</a>`).join('');
+  return `<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="f-brand">${wordmark(t, base, 'on-dark')}<p class="f-tag">${esc(t.tagline)}</p></div>
+    <ul class="f-nav">${links}</ul>
+  </div>
+  <div class="wrap f-info">
+    <p>${item(f.companyLabel, f.company)}${item(f.ceo, L(site.ceo, lang))}${item(f.bizNo, L(site.bizNo, lang))}</p>
+    <p>${item(f.address, L(site.address, lang))}${item(f.tel, L(site.tel, lang))}${item(f.email, L(site.email, lang))}</p>
+  </div>
+  <div class="wrap f-bottom"><span>© <span data-year>2026</span> DSS. ${esc(f.copy)}</span><span class="f-lang">${langs}</span></div>
+</footer>`;
+}
+
+// ---------- 매크로 ----------
+// {{img:slot|설명|비율}} → assets/img/<slot>.(jpg|png|webp) 가 있으면 사진, 없으면 아무것도 표시하지 않음 (레드팀 04).
+// 사진 파일을 해당 이름으로 넣고 다시 빌드하면 그 자리에 자동으로 나타난다.
+function imgSlot(slot, label, ratio, base) {
+  const [w, h] = ratio.split(':');
+  const found = findImg(slot);
+  if (found) return `<figure class="photo" style="aspect-ratio:${w}/${h}"><img src="${base}assets/${found}" alt="${esc(label)}" loading="lazy"></figure>`;
+  return `<!-- photo slot: assets/img/${esc(slot)}.jpg (${esc(ratio)}) -->`;
+}
+
+// 취급 브랜드 띠 (레드팀 18): products.json 의 브랜드. assets/img/brand-<id>.(png|svg|jpg) 로고가 있으면 로고, 없으면 글자 로고
+function renderBrands(t, base, lang) {
+  const logos = products.brands.map(b => {
+    const file = ['png', 'svg', 'jpg', 'webp'].map(e => `img/brand-${b.id}.${e}`).find(hasAsset);
+    const name = L(b.name, lang);
+    return file ? `<li><img src="${base}assets/${file}" alt="${esc(name)}"></li>` : `<li><span class="brand-word">${esc(name)}</span></li>`;
+  }).join('');
+  return `<section class="brand-strip" aria-label="${esc(t.ui.brandsTitle)}"><div class="wrap">
+    <p class="brand-strip-label">${esc(t.ui.brandsTitle)}</p>
+    <ul class="brand-logos">${logos}</ul>
+  </div></section>`;
+}
+
+// 제품 카드의 품목 아이콘 (레드팀 12) — 선 아이콘, 품목별 색조는 CSS (data-cat)
+const CAT_ICON = {
+  'rf-generator': '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="3"/><path d="M12 24c2-5 4-5 6 0s4 5 6 0 4-5 6 0 4 5 6 0"/><path d="M14 38v4M34 38v4"/></svg>',
+  'matching-box': '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="3"/><path d="M4 24h8M36 24h8"/><path d="M16 24c0-4 3-4 3 0s3 4 3 0 3-4 3 0 3 4 3 0"/></svg>',
+  'tc': '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="3"/><circle cx="20" cy="24" r="6"/><path d="M20 24l3-3"/><path d="M31 19h4M31 24h4M31 29h4"/></svg>',
+  default: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l16 9v18l-16 9-16-9V15z"/><path d="M8 15l16 9 16-9M24 24v18"/></svg>',
+};
+
+function renderProducts(t, base, lang) {
+  const brandName = Object.fromEntries(products.brands.map(b => [b.id, L(b.name, lang)]));
+  const catName = Object.fromEntries(products.categories.map(c => [c.id, L(c.name, lang)]));
+  const chip = (group, id, name, on) => `<button type="button" class="chip" data-filter-${group}="${esc(id)}" aria-pressed="${on}">${esc(name)}</button>`;
+  const filters = `<div class="filters" data-filter-root>
+    <div class="filter-row"><span class="filter-label">${esc(t.ui.brand)}</span>${chip('brand', 'all', t.common.all, true)}${products.brands.map(b => chip('brand', b.id, brandName[b.id], false)).join('')}</div>
+    <div class="filter-row"><span class="filter-label">${esc(t.ui.category)}</span>${chip('cat', 'all', t.common.all, true)}${products.categories.map(c => chip('cat', c.id, catName[c.id], false)).join('')}</div>
+  </div>`;
+  const cards = products.items.map(p => {
+    const ok = hasAsset(p.image);
+    const name = L(p.name, lang);
+    const media = ok
+      ? `<div class="pc-media"><img src="${base}assets/${esc(p.image)}" alt="${esc(name)}" loading="lazy"></div>`
+      : `<div class="pc-media pc-noimg" aria-hidden="true"><span class="pc-noimg-icon">${CAT_ICON[p.category] || CAT_ICON.default}</span><span class="pc-noimg-cat">${esc(catName[p.category])}</span><span class="pc-noimg-brand">${esc(brandName[p.brand])}</span></div>`;
+    return `<article class="product-card${ok ? '' : ' is-noimg'}" data-brand="${esc(p.brand)}" data-cat="${esc(p.category)}">
+      ${media}
+      <div class="pc-body">
+        <p class="pc-meta">${esc(brandName[p.brand])} · ${esc(catName[p.category])}</p>
+        <h3 class="pc-name">${esc(name)}</h3>
+        <p class="pc-spec">${esc(L(p.spec, lang))}</p>
+        ${p.repair ? `<a class="pc-tag" href="repair.html">${esc(t.ui.repairTarget)}</a>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+  const brandIntro = products.brands.map(b =>
+    `<div class="brand-row"><h3>${esc(brandName[b.id])}</h3><p>${esc(L(b.desc, lang))}</p></div>`).join('');
+  return `<section class="section"><div class="wrap">
+    <h2 class="sec-title">${esc(t.ui.brandsTitle)}</h2>
+    <div class="brand-list">${brandIntro}</div>
+    <h2 class="sec-title">${esc(t.ui.productsTitle)}</h2>
+    ${filters}
+    <div class="product-grid" data-list>${cards}</div>
+    <p class="empty" data-empty hidden>${esc(t.common.noResult)}</p>
+  </div></section>`;
+}
+
+function renderResources(t, base, lang) {
+  const cat = Object.fromEntries(resources.categories.map(c => [c.id, L(c.name, lang)]));
+  const chips = [`<button type="button" class="chip" data-filter-cat="all" aria-pressed="true">${esc(t.common.all)}</button>`,
+    ...resources.categories.map(c => `<button type="button" class="chip" data-filter-cat="${esc(c.id)}" aria-pressed="false">${esc(cat[c.id])}</button>`)].join('');
+  const rows = resources.items.map(r => {
+    const rel = 'files/' + L(r.file, lang);
+    const ok = hasAsset(rel);
+    const title = L(r.title, lang), brand = L(r.brand, lang);
+    let size = '';
+    if (ok) {
+      const b = fs.statSync(path.join(ROOT, 'assets', rel)).size;
+      size = b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.ceil(b / 1024) + ' KB';
+    }
+    const btn = ok
+      ? `<a class="btn btn-sm" href="${base}assets/${esc(rel)}" download>${esc(t.common.download)} <small>PDF · ${size}</small></a>`
+      : `<span class="btn btn-sm is-disabled" aria-disabled="true">${esc(t.common.fileSoon)}</span>`;
+    return `<li class="res-row" data-cat="${esc(r.category)}" data-text="${esc((title + ' ' + brand + ' ' + cat[r.category]).toLowerCase())}">
+      <span class="res-cat">${esc(cat[r.category])}</span>
+      <span class="res-title">${esc(title)}</span>
+      <span class="res-brand">${esc(brand)}</span>
+      <span class="res-date">${esc(L(r.date, lang))}</span>
+      <span class="res-act">${btn}</span>
+    </li>`;
+  }).join('');
+  const h = t.ui.resHead;
+  return `<section class="section"><div class="wrap">
+    <div class="filters filters-inline" data-filter-root>
+      <div class="filter-row">${chips}</div>
+      <label class="search"><span class="sr">${esc(t.common.search)}</span><input type="search" placeholder="${esc(t.ui.resSearch)}" data-search></label>
+    </div>
+    <ul class="res-list" data-list>
+      <li class="res-row res-head" aria-hidden="true"><span>${esc(h[0])}</span><span>${esc(h[1])}</span><span>${esc(h[2])}</span><span>${esc(h[3])}</span><span></span></li>
+      ${rows}
+    </ul>
+    <p class="empty" data-empty hidden>${esc(t.common.noResult)}</p>
+  </div></section>`;
+}
+
+const STATUS_CLS = { open: 'is-open', always: 'is-always', closed: 'is-closed' };
+const status = (c, t) => [t.ui.status[c.status] || t.ui.status.open, STATUS_CLS[c.status] || STATUS_CLS.open];
+
+function renderCareerList(t, lang) {
+  const rows = careers.items.map(c => {
+    const [s, cls] = status(c, t);
+    return `<li><a class="job-row${c.status === 'closed' ? ' is-closed' : ''}" href="careers/${esc(c.id)}.html">
+      <span class="badge ${cls}">${esc(s)}</span>
+      <span class="job-title">${esc(L(c.title, lang))}</span>
+      <span class="job-meta">${esc(L(c.team, lang))} · ${esc(L(c.type, lang))} · ${esc(L(c.location, lang))}</span>
+      <span class="job-period">${esc(c.status === 'always' ? t.ui.always : L(c.period, lang))}</span>
+    </a></li>`;
+  }).join('');
+  return `<ul class="job-list">${rows}</ul>`;
+}
+
+function renderCareerDetail(c, t, lang) {
+  const [s, cls] = status(c, t);
+  const secs = c.sections.map(x => `<section class="job-sec"><h2>${esc(L(x.h, lang))}</h2><p>${esc(L(x.body, lang))}</p></section>`).join('');
+  return `<section class="page-head"><div class="wrap">
+    <p class="eyebrow"><a href="../careers.html">${esc(t.nav.careers)}</a></p>
+    <span class="badge ${cls}">${esc(s)}</span>
+    <h1>${esc(L(c.title, lang))}</h1>
+    <p class="lead">${esc(L(c.team, lang))} · ${esc(L(c.type, lang))} · ${esc(L(c.location, lang))}${c.status === 'always' ? '' : ' · ' + esc(L(c.period, lang))}</p>
+  </div></section>
+  <section class="section"><div class="wrap job-detail">
+    <div class="job-body">${secs}</div>
+    <aside class="apply-box">
+      <h2>${esc(t.ui.applyTitle)}</h2>
+      <p>${esc(t.ui.applyBody)}</p>
+      <p class="apply-mail">${esc(L(site.recruitEmail, lang))}</p>
+      <p class="note">${esc(t.ui.applyNote)}</p>
+      <a class="btn btn-ghost" href="../careers.html">${esc(t.ui.back)}</a>
+    </aside>
+  </div></section>`;
+}
+
+// ---------- 렌더링 ----------
+// 텍스트 노드 안의 [ ... ] 를 '미확정 항목' 표기로 감싼다 (속성값은 건드리지 않음).
+const markTBD = (html, t) => html.replace(/>([^<]*)</g, (m, txt) =>
+  '>' + txt.replace(/\[([^\]\n]{1,120})\]/g, `<span class="tbd" title="${esc(t.ui.tbdTitle)}">[$1]</span>`) + '<');
+
+// 정리 단계:
+//  - data-hide 가 붙은 섹션은 빼고 빌드 (예: 인증 목록 확정 전의 '보유 인증')
+//  - data-photo-section 섹션은 실제 사진(<img>)이 하나도 없으면 통째로 뺌 (사진을 넣으면 자동으로 다시 나타남)
+//  - 페이지 안 목차(.subnav)에서 가리키는 섹션이 사라진 링크는 함께 뺌
+function tidy(html) {
+  html = html.replace(/<section\b[^>]*\bdata-hide\b[^>]*>[\s\S]*?<\/section>\s*/g, '');
+  html = html.replace(/<section\b[^>]*\bdata-photo-section\b[^>]*>[\s\S]*?<\/section>\s*/g, (m) => /<img\b/.test(m) ? m : '');
+  html = html.replace(/(<nav class="subnav"[\s\S]*?<\/nav>)/, (nav) =>
+    nav.replace(/\s*<li><a href="#([\w-]+)">[^<]*<\/a><\/li>/g, (li, id) => new RegExp(`id="${id}"`).test(html) ? li : ''));
+  return html;
+}
+
+function expand(body, t, base, lang) {
+  return tidy(body
+    .replace(/\{\{img:([^|}]+)\|([^|}]+)(?:\|([^}]+))?\}\}/g, (m, s, l, r) => imgSlot(s.trim(), l.trim(), (r || '4:3').trim(), base))
+    .replace(/\{\{brands\}\}/g, () => renderBrands(t, base, lang))
+    .replace(/\{\{products\}\}/g, () => renderProducts(t, base, lang))
+    .replace(/\{\{resources\}\}/g, () => renderResources(t, base, lang))
+    .replace(/\{\{careers\}\}/g, () => renderCareerList(t, lang))
+    .replace(/\{\{site\.(\w+)\}\}/g, (m, k) => esc(L(site[k], lang)))
+    .replace(/\{\{mapEmbed\}\}/g, () => site.mapEmbedUrl
+      ? `<iframe class="map-frame" src="${esc(L(site.mapEmbedUrl, lang))}" title="${esc(t.ui.mapIframe)}" loading="lazy"></iframe>`
+      : `<div class="map-frame photo-slot"><figcaption><strong>${esc(t.ui.mapTitle)}</strong><span>${esc(t.ui.mapHelp)}</span></figcaption></div>`));
+}
+
+function page({ t, lang, relPath, title, desc, body, depth, cur }) {
+  const base = '../'.repeat(depth);
+  const alt = [...LANGS.map(l => `<link rel="alternate" hreflang="${I18N[l].htmlLang}" href="${base}${l}/${relPath}.html">`),
+    `<link rel="alternate" hreflang="x-default" href="${base}${DEFAULT_LANG}/${relPath}.html">`].join('\n');
+  return `<!doctype html>
+<html lang="${t.htmlLang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${alt}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="${base}assets/css/site.css">
+</head>
+<body data-page="${cur}">
+${header(t, cur, base, lang, relPath)}
+<main id="main">
+${markTBD(expand(body, t, base, lang), t)}
+</main>
+${markTBD(footer(t, base, lang, relPath), t)}
+<script src="${base}assets/js/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+// 페이지 파일 첫 줄: <!-- title: ... | desc: ... -->
+function parsePage(src) {
+  const m = src.match(/^<!--\s*title:\s*(.*?)\s*\|\s*desc:\s*(.*?)\s*-->\s*/);
+  return m ? { title: m[1], desc: m[2], body: src.slice(m[0].length) } : { title: 'DSS', desc: '', body: src };
+}
+
+function copyDir(from, to) {
+  fs.mkdirSync(to, { recursive: true });
+  for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+    const a = path.join(from, e.name), b = path.join(to, e.name);
+    e.isDirectory() ? copyDir(a, b) : fs.copyFileSync(a, b);
+  }
+}
+
+fs.rmSync(DIST, { recursive: true, force: true });
+copyDir(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
+// 디자인 시안 등 검토용 페이지 (사이트 메뉴에는 연결되지 않음) → dist/preview/
+if (fs.existsSync(path.join(SRC, 'preview'))) copyDir(path.join(SRC, 'preview'), path.join(DIST, 'preview'));
+let count = 0;
+for (const lang of LANGS) {
+  const t = I18N[lang];
+  const out = path.join(DIST, lang);
+  fs.mkdirSync(path.join(out, 'careers'), { recursive: true });
+  for (const p of PAGES) {
+    const src = path.join(SRC, 'pages', lang, p.file + '.html');
+    if (!fs.existsSync(src)) { console.warn(`! 누락: src/pages/${lang}/${p.file}.html`); continue; }
+    const { title, desc, body } = parsePage(fs.readFileSync(src, 'utf8'));
+    fs.writeFileSync(path.join(out, p.file + '.html'), page({ t, lang, relPath: p.file, title, desc, body, depth: 1, cur: p.file }));
+    count++;
+  }
+  for (const c of careers.items) {
+    const title = L(c.title, lang);
+    fs.writeFileSync(path.join(out, 'careers', c.id + '.html'),
+      page({ t, lang, relPath: 'careers/' + c.id, title: `${title} | ${t.nav.careers} | DSS`, desc: title, body: renderCareerDetail(c, t, lang), depth: 2, cur: 'careers' }));
+    count++;
+  }
+}
+
+// 루트: 사용자가 고른 언어(저장값) → 브라우저 언어 → 기본 언어 순으로 이동
+fs.writeFileSync(path.join(DIST, 'index.html'), `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>DSS</title>
+<script>
+(function () {
+  var langs = ${JSON.stringify(LANGS)}, pick = null;
+  try { pick = localStorage.getItem('dss-lang'); } catch (e) {}
+  if (langs.indexOf(pick) < 0) {
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    pick = nav.toLowerCase().slice(0, 2);
+  }
+  location.replace((langs.indexOf(pick) >= 0 ? pick : '${DEFAULT_LANG}') + '/index.html');
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=${DEFAULT_LANG}/index.html"></noscript>
+</head><body><a href="${DEFAULT_LANG}/index.html">DSS</a></body></html>
+`);
+console.log(`built ${count} pages → dist/ (langs: ${LANGS.join(', ')})`);

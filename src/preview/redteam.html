@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>디자인 레드팀 검토표 | DSS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root { --ink: #16202c; --muted: #5b6878; --line: #dfe5ec; --bg: #f3f6f9; --card: #fff; --red: #e11d48; --blue: #0b7bc0; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); background: var(--bg); word-break: keep-all; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
+h1, h2, h3 { margin: 0; line-height: 1.3; letter-spacing: -.02em; }
+p { margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: #101a26; color: #fff; }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; min-height: 58px; padding-block: 8px; }
+.bar h1 { font-size: 16px; font-weight: 800; }
+.bar .count { font-size: 13px; color: #b9c6d6; }
+.bar .count b { color: #fff; }
+.bar .sp { flex: 1; }
+.btn { font: inherit; font-size: 14px; font-weight: 700; border: 1px solid transparent; border-radius: 6px; padding: 8px 14px; cursor: pointer; background: var(--blue); color: #fff; }
+.btn.ghost { background: transparent; color: #fff; border-color: #3a4a5e; }
+.btn.light { background: #fff; color: var(--ink); border-color: var(--line); }
+
+.intro { padding-block: 28px 8px; }
+.intro h2 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.intro p { color: var(--muted); max-width: 820px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.pri { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 4px; color: #fff; }
+.pri.p1 { background: var(--red); } .pri.p2 { background: #d97706; } .pri.p3 { background: #64748b; } .pri.new { background: var(--blue); }
+
+.sec-h { margin: 36px 0 14px; font-size: 20px; font-weight: 800; display: flex; align-items: baseline; gap: 10px; }
+.sec-h small { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+/* 팔레트 */
+.palettes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pal { position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 12px; overflow: hidden; cursor: pointer; display: block; }
+.pal:has(input:checked) { border-color: var(--p); box-shadow: 0 0 0 4px color-mix(in srgb, var(--p) 20%, transparent); }
+.pal input { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; accent-color: var(--p); }
+.pal-top { padding: 16px 18px 10px; }
+.pal-top b { font-size: 16px; }
+.pal-top p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.sw { display: flex; gap: 6px; padding: 0 18px 14px; }
+.sw span { flex: 1; height: 38px; border-radius: 6px; font: 600 10px/1 ui-monospace, Consolas, monospace; color: #fff; display: flex; align-items: flex-end; padding: 4px; }
+.sw span.l { color: #34495e; border: 1px solid var(--line); }
+.mock { border-top: 1px solid var(--line); }
+.mock-hd { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+.mock-hd .wm { font-weight: 800; letter-spacing: .04em; color: var(--p); }
+.mock-hd .wm small { display: block; font-size: 8px; letter-spacing: .1em; color: #7b8694; font-weight: 700; }
+.mock-hd i { font-style: normal; font-size: 10px; color: #4a5563; }
+.mock-hero { padding: 18px 14px; background: linear-gradient(120deg, var(--ink2) 0%, var(--p) 130%); color: #fff; }
+.mock-hero .eb { font-size: 9px; font-weight: 800; letter-spacing: .12em; color: var(--acc); }
+.mock-hero h4 { margin: 6px 0 10px; font-size: 16px; line-height: 1.35; }
+.mock-hero h4 em { font-style: normal; color: var(--acc); }
+.mock-hero .b { display: inline-block; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 5px; background: var(--btn); color: #fff; }
+.mock-body { padding: 14px; background: var(--soft); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mock-card { background: #fff; border-radius: 8px; padding: 10px; border-top: 3px solid var(--p); font-size: 11px; color: #4a5563; }
+.mock-card b { display: block; font-size: 20px; color: var(--p); line-height: 1.1; }
+
+/* 항목 카드 */
+.item { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+.item.on { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(11, 123, 192, .15); }
+.shot { background: #e9eef3; display: flex; align-items: flex-start; justify-content: center; min-height: 180px; border-right: 1px solid var(--line); }
+.shot a { display: block; width: 100%; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot .concept { width: 100%; padding: 22px; }
+.body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.head .no { font: 800 13px/1 ui-monospace, Consolas, monospace; color: var(--muted); }
+.head h3 { font-size: 17px; font-weight: 800; flex: 1 1 100%; }
+.where { font-size: 12px; color: var(--muted); }
+.row { font-size: 14px; }
+.row b { display: inline-block; min-width: 38px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.row.prob b { color: var(--red); }
+.row.prop b { color: var(--blue); }
+.opts { display: grid; gap: 6px; margin-top: 4px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 14px; }
+.opt:hover { border-color: #9fb3c8; }
+.opt:has(input:checked) { border-color: var(--blue); background: #eef7fd; }
+.opt input { margin-top: 3px; accent-color: var(--blue); }
+.opt .rec { font-size: 11px; font-weight: 800; color: var(--blue); margin-left: 4px; }
+.memo { width: 100%; font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; min-height: 38px; }
+
+.summary { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 30px 0 60px; }
+.summary h2 { font-size: 18px; margin-bottom: 6px; }
+.summary p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.summary textarea { width: 100%; min-height: 240px; font: 13px/1.6 ui-monospace, Consolas, "Malgun Gothic", monospace; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.summary .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #101a26; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+.toast.show { opacity: 1; }
+
+/* 신규 섹션 콘셉트 (그림 대신 간단한 HTML 목업) */
+.cc-strip { background: #fff; border-radius: 8px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.cc-strip small { font-size: 11px; font-weight: 800; letter-spacing: .1em; color: #7b8694; width: 100%; }
+.cc-logo { font-weight: 800; letter-spacing: .06em; color: #8a97a8; font-size: 15px; padding: 6px 12px; border: 1px dashed #c7d2de; border-radius: 6px; }
+.cc-logo.k { color: #0b7bc0; border-style: solid; border-color: #b9dcf2; }
+
+@media (max-width: 900px) {
+  .palettes { grid-template-columns: 1fr; }
+  .item { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap">
+  <h1>DSS 디자인 레드팀 검토표</h1>
+  <span class="count">선택 <b id="cnt">0</b> / <span id="tot">0</span></span>
+  <span class="sp"></span>
+  <button class="btn ghost" type="button" id="pickRec">추천안 일괄 선택</button>
+  <button class="btn ghost" type="button" id="reset">초기화</button>
+  <button class="btn" type="button" id="toSum">선택 결과 보기 ↓</button>
+</div></div>
+
+<div class="wrap">
+  <section class="intro">
+    <h2>더 예쁜 DSS 홈페이지를 위해 고칠 부분</h2>
+    <p>현재 사이트(한국어판, PC 1440px · 휴대폰 390px)를 전부 캡처해 비판적으로 점검했습니다. 기준은 <b>약간 짙은 하늘색</b> 주색과 <b>2026년의 세련되고 믿음직한 무역회사</b> 느낌입니다. 각 항목의 빨간 상자가 문제 위치이고, 번호(①②)는 설명의 번호와 같습니다. 사진을 누르면 크게 볼 수 있습니다. 고칠 항목과 방안을 고른 뒤 맨 아래 <b>선택 결과</b>를 복사해 대화창에 붙여 주세요. 선택 내용은 이 브라우저에 자동 저장됩니다.</p>
+    <div class="legend"><span><span class="pri p1">필수</span> 인상을 크게 좌우</span><span><span class="pri p2">권장</span> 완성도 향상</span><span><span class="pri p3">선택</span> 여유 있을 때</span><span><span class="pri new">신규</span> 새로 추가할 요소</span></div>
+  </section>
+
+  <h2 class="sec-h">0. 주 색상 고르기 <small>짙은 하늘색 3가지 안 — 미니 화면은 실제 색으로 그린 예시</small></h2>
+  <div class="palettes" id="palettes"></div>
+
+  <h2 class="sec-h">고칠 부분 <small>항목별로 방안을 하나 고르세요 (고르지 않으면 이번에는 보류)</small></h2>
+  <div id="items"></div>
+
+  <section class="summary" id="summary">
+    <h2>선택 결과</h2>
+    <p>아래 내용을 복사해서 대화창에 그대로 붙여 넣으면, 고른 대로 사이트에 반영합니다. 항목별 메모도 함께 들어갑니다.</p>
+    <textarea id="sumText" readonly></textarea>
+    <div class="acts"><button class="btn" type="button" id="copy">선택 결과 복사</button><button class="btn light" type="button" id="top">맨 위로</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 팔레트 =====
+var PALETTES = [
+  { id: 'A', name: 'A. 딥 스카이 (블루 단색)', desc: '짙은 하늘색 하나로 통일. 가장 깔끔하고 차분한 무역회사 느낌.',
+    p: '#0B7BC0', ink2: '#0B2540', soft: '#EAF5FC', acc: '#7CCBF5', btn: '#0B7BC0',
+    sw: [['#0B7BC0', '주색'], ['#075E93', '진한'], ['#0B2540', '잉크'], ['#EAF5FC', '바탕', 1]] },
+  { id: 'B', name: 'B. 딥 스카이 + 앰버 포인트', desc: '하늘색 주색에 따뜻한 앰버를 버튼 등 아주 조금만. 활기와 신뢰의 균형.',
+    p: '#1487CC', ink2: '#0C2A44', soft: '#EEF7FD', acc: '#F5B04C', btn: '#E8912A',
+    sw: [['#1487CC', '주색'], ['#0C2A44', '잉크'], ['#F2A33A', '포인트'], ['#EEF7FD', '바탕', 1]] },
+  { id: 'C', name: 'C. 딥 스카이 + 청록 (글로벌)', desc: '하늘색과 청록을 함께 써 바다·항로·글로벌 무역 이미지를 강조.',
+    p: '#0A74B8', ink2: '#0A2238', soft: '#E8F4FA', acc: '#3FD0D4', btn: '#12A3B4',
+    sw: [['#0A74B8', '주색'], ['#12A3B4', '보조'], ['#0A2238', '잉크'], ['#E8F4FA', '바탕', 1]] }
+];
+
+// ===== 검토 항목 =====  (img: redteam/*.jpg — 원본 캡처에 빨간 상자로 표시)
+var ITEMS = [
+  { id: '01', pri: 'p1', title: '전체 색상이 너무 어둡고 무거움', img: '01-color', where: '홈 전체 (PC)',
+    prob: 'Ⓐ 검정에 가까운 남색 띠와 주황 포인트가 사이트 인상을 무겁게 만들고, 지도 이미지의 밝은 푸른색과도 따로 놉니다. Ⓑ 흰 헤더와 어두운 영역의 대비가 너무 커서 딱딱해 보입니다.',
+    prop: '위 0번에서 고른 짙은 하늘색을 주색으로 바꾸고, 어두운 영역은 줄여 흰 바탕·옅은 하늘색 바탕의 비중을 늘립니다.',
+    opts: ['어두운 띠를 대부분 밝은 하늘색 톤으로 바꾸기', '첫 화면·푸터만 어둡게(잉크 네이비) 남기고 나머지 밝게', '색만 하늘색으로 바꾸고 명암 구성은 유지'], rec: 0 },
+  { id: '02', pri: 'p1', title: '첫 화면에 제목이 두 개 — 시선이 갈림', img: '02-hero', where: '홈 첫 화면',
+    prob: '① 지도 이미지에 들어 있는 영문 "BUSINESS NETWORKING DSS CO., LTD."와 ② 한글 제목이 비슷한 크기로 나란히 있어 어느 쪽이 주인공인지 흐립니다.',
+    prop: '영문은 로고처럼 배경 요소로 두고, 한글 문구는 크기·간격·정렬을 정리해 한 덩어리로 보이게 합니다.',
+    opts: ['영문은 배경으로 두고 한글 문구를 한 단계 작게, 간격·정렬 정리', '이미지 속 영문 지우기 (글자 없는 원본 이미지가 있으면 가장 깔끔 — 없으면 지운 흔적이 남을 수 있음)', '현재 유지'], rec: 0 },
+  { id: '03', pri: 'p1', title: '첫 화면 아래가 휑함 — 20년 업력·신뢰가 안 보임', img: '04-gap', where: '홈 첫 화면 바로 아래',
+    prob: '지도(높이 약 380px) 바로 아래로 큰 흰 여백이 이어져, 무역회사로서의 규모감·업력(2006년 창립)·강점이 첫인상에 드러나지 않습니다.',
+    prop: '지도 바로 아래에 "신뢰 지표 띠"를 넣습니다: Since 2006 · 평균 수리 4주 · 정기 계측기 교정 · 취급 브랜드 KYOSAN (거래 국가 수·고객사 수가 있으면 추가).',
+    opts: ['신뢰 지표 띠 추가', '지도 위아래 여백을 늘려 첫 화면을 크게', '현재 유지'], rec: 0 },
+  { id: '04', pri: 'p1', title: '빗금 사진 자리가 많아 미완성처럼 보임', img: '05-photos', where: '홈 사업 카드 외 다수 페이지',
+    prob: '① 사진이 아직 없는 자리(빗금 상자)가 홈에만 4곳, 전체 20곳 이상입니다. 이대로 공개하면 공사 중인 사이트처럼 보입니다.',
+    prop: '실제 사진을 받기 전까지는 하늘색 톤의 선 아이콘 카드(장비·수리·출장 아이콘)로 대신하고, 사진을 넣으면 자동으로 사진이 보이게 합니다.',
+    opts: ['사진 받기 전까지 하늘색 아이콘 카드로 대체', '사진 자리 크기를 작게 줄이기', '사진 받을 때까지 현재 유지'], rec: 0 },
+  { id: '05', pri: 'p1', title: '서브페이지 상단 배너가 단조롭고 오른쪽이 텅 빔', img: '09-pagehead', where: '회사소개·수리·필드 등 모든 하위 페이지 상단',
+    prob: '① 남색 배너의 오른쪽 절반이 비어 있고 모든 페이지가 똑같습니다. ② 페이지 안 목차(인사말·사업 영역…)가 작고 흐려 잘 안 보입니다.',
+    prop: '짙은 하늘색 그라데이션 + 세계지도·항로선 모티프로 무역회사다운 배경을 만들고, 목차는 탭 모양으로 또렷하게.',
+    opts: ['하늘색 그라데이션 + 지도·항로선 모티프 + 탭형 목차', '페이지별 대표 사진 배너 (사진 필요)', '현재 유지'], rec: 0 },
+  { id: '06', pri: 'p2', title: '홈 "수리 강점" 영역 — 수치가 안 튐, 빈 사진, 주황 버튼', img: '06-repairband', where: '홈 중간 어두운 띠',
+    prob: '① "4주·정기 교정"이 글자만 있어 핵심 수치가 눈에 안 들어옵니다. ② 큰 빈 사진 자리. ③ 주황 버튼이 새 하늘색과 충돌합니다.',
+    prop: '밝은 하늘색 바탕에 수치를 아이콘 카드로(큰 숫자 + 짧은 설명) 보여 주고, 버튼은 주색으로 통일.',
+    opts: ['밝은 하늘색 바탕 + 수치 아이콘 카드', '어두운 띠 유지, 색만 하늘색으로', '현재 유지'], rec: 0 },
+  { id: '07', pri: 'p2', title: '로고(워드마크)가 약하고 메뉴가 밋밋함', img: '03-header', where: '모든 페이지 헤더',
+    prob: '① "DSS." 글자가 작고 평범해 정식 상호(㈜디에스에스)와 업력이 보이지 않습니다. ② 메뉴 7개가 같은 무게로 나열돼 핵심(수리·필드 서비스)이 안 드러납니다.',
+    prop: '"DSS" + "㈜디에스에스 · Since 2006" 두 줄 워드마크(하늘색), 현재 페이지·핵심 메뉴는 하늘색 밑줄로 구분.',
+    opts: ['두 줄 워드마크 (DSS + ㈜디에스에스 · Since 2006) + 메뉴 강조', '워드마크 색만 하늘색으로', '현재 유지'], rec: 0 },
+  { id: '08', pri: 'p2', title: '대표전화·이메일이 첫 화면에 없음', img: '03-header', where: '헤더 위',
+    prob: 'B2B 무역회사는 방문자가 바로 연락처를 찾는 경우가 많은데, 지금은 푸터와 연락처 페이지에서만 보입니다. (문의 폼은 지시서대로 만들지 않음)',
+    prop: '헤더 위에 얇은 정보 띠: 대표전화 · 이메일 · 업무시간 (휴대폰에서는 전화 아이콘 하나로 축소).',
+    opts: ['헤더 위 연락처 정보 띠 추가', '추가하지 않음'], rec: 0 },
+  { id: '09', pri: 'p2', title: '라벨 글꼴 스타일이 너무 많음', img: '05-photos', where: '홈·전 페이지 섹션 제목 위',
+    prob: '② "01 · SALES" 같은 고정폭 영문·숫자 라벨, 주황 대문자 라벨(BUSINESS, REPAIR SERVICE…), 굵은 제목이 섞여 글꼴 표정이 5가지 이상입니다.',
+    prop: '숫자 라벨 제거, 영문 라벨은 섹션 제목 위 한 곳만 하늘색으로, 글꼴 표정은 2~3가지로 정리.',
+    opts: ['라벨 정리 (숫자 라벨 제거 + 영문 라벨 최소화)', '현재 유지'], rec: 0 },
+  { id: '10', pri: 'p2', title: '수리 프로세스 — 흐름이 약하고 4주 박스가 튐', img: '10-process', where: '수리 서비스 페이지 (핵심 페이지)',
+    prob: '① 단계 원이 작고 연결선이 가늘어 "접수 → 반환" 흐름이 약하게 보입니다. ② 평균 4주 박스가 주황 한 덩어리라 혼자 튑니다.',
+    prop: '하늘색 큰 단계 원 + 굵은 진행선(완료 단계로 갈수록 진해짐), 4주는 흰 카드에 큰 하늘색 숫자.',
+    opts: ['하늘색 단계 디자인 + 4주 흰 카드', '색만 하늘색으로 교체', '현재 유지'], rec: 0 },
+  { id: '11', pri: 'p2', title: '홈 하단 연락 안내가 존재감이 약함', img: '07-cta', where: '홈 맨 아래 (푸터 위)',
+    prob: '흰 카드 한 줄에 전화·이메일이 작게 있어 페이지 끝에서 행동을 이끌지 못합니다.',
+    prop: '전체 폭 짙은 하늘색 띠 + 큰 전화번호·이메일 (문의 폼은 없음 유지).',
+    opts: ['전체 폭 하늘색 연락 띠로 교체', '현재 유지'], rec: 0 },
+  { id: '12', pri: 'p2', title: '사진 없는 제품 카드가 전부 같은 검정 타일', img: '11-products', where: '취급제품 페이지',
+    prob: '품목이 달라도 똑같은 검정 타일이라 한눈에 구분되지 않고 페이지가 어둡습니다.',
+    prop: '품목별로 하늘색 톤을 조금씩 달리하고 품목 아이콘(Generator·Matching Box·T/C)을 넣습니다.',
+    opts: ['품목별 하늘색 톤 + 품목 아이콘', '흰 타일 + 하늘색 품목명', '현재 유지'], rec: 0 },
+  { id: '13', pri: 'p2', title: '휴대폰 첫 화면 — 글만 가득, 지도는 작음', img: '14-mobile', where: '홈 (휴대폰 390px)',
+    prob: '① 첫 화면 대부분이 글이고 ② 지도는 높이 약 100px로 작아 영문 글씨도 읽기 어렵습니다.',
+    prop: '휴대폰에서만 지도를 가운데 기준으로 잘라 크게 보여 주고(영문은 보이게), 글은 그 아래로.',
+    opts: ['휴대폰에서 지도를 크게(가운데 잘라서) + 글은 아래', '지도 먼저, 글은 아래 (지도 크기 유지)', '현재 유지'], rec: 0 },
+  { id: '14', pri: 'p3', title: '푸터가 무겁고 정보 나열식', img: '08-footer', where: '모든 페이지 하단',
+    prob: '검정 푸터에 메뉴·회사정보가 표처럼 나열돼 무겁고, 업력·언어 선택이 없습니다.',
+    prop: '잉크 네이비로 톤 정리, "Since 2006" 표기, 회사정보를 한두 줄로 정렬, 한국어·中文·日本語 링크 추가.',
+    opts: ['푸터 정리', '현재 유지'], rec: 0 },
+  { id: '15', pri: 'p3', title: '조직도가 단순 박스 나열', img: '12-org', where: '회사소개 > 조직',
+    prob: '대표이사 아래 부서 박스만 있어 정보가 없고 밋밋합니다.',
+    prop: '부서별 담당 업무 한 줄 + 연결선, 하늘색 포인트.',
+    opts: ['조직도 정리 (부서별 업무 한 줄 + 연결선)', '현재 유지'], rec: 0 },
+  { id: '16', pri: 'p3', title: '인증서 자리 4개가 모두 비어 있음', img: '13-cert', where: '회사소개 > 보유 인증',
+    prob: '인증 목록이 확정되지 않아 빈 사진 자리만 4개 있습니다.',
+    prop: '인증 목록을 받을 때까지 이 섹션을 숨깁니다 (받으면 다시 표시).',
+    opts: ['확정 전까지 섹션 숨기기', '현재 유지'], rec: 0 },
+  { id: '17', pri: 'p3', title: '노란 미확정 표시가 디자인 검토를 방해', img: '15-tbd', where: '전 페이지 [ ] 표시',
+    prob: '미확정 항목의 노란 강조가 많아 디자인만 보고 싶을 때 화면이 어수선합니다.',
+    prop: '"검토 모드" 전환 추가 — 노란 강조를 회색 점선 글자로 차분하게 (실제 공개 전에는 모두 채움).',
+    opts: ['검토 모드 전환 추가', '현재 유지'], rec: 0 },
+  { id: '18', pri: 'new', title: '[신규] 취급 브랜드 로고 띠', concept: 'brands', where: '홈 (신뢰 지표 띠 아래)',
+    prob: '무역회사인데 어떤 브랜드를 다루는지가 첫 화면 근처에 보이지 않습니다.',
+    prop: 'KYOSAN 등 취급 브랜드 로고를 한 줄로 보여 주는 띠 (로고 파일 필요 — 없으면 글자 로고로 시작).',
+    opts: ['브랜드 로고 띠 추가', '추가하지 않음'], rec: 0 }
+];
+
+var KEY = 'dss-redteam-v1', state = { pal: '', items: {}, memo: {} };
+try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) state = saved; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} render(); }
+
+// 팔레트 카드
+document.getElementById('palettes').innerHTML = PALETTES.map(function (p) {
+  return '<label class="pal" style="--p:' + p.p + ';--ink2:' + p.ink2 + ';--soft:' + p.soft + ';--acc:' + p.acc + ';--btn:' + p.btn + '">' +
+    '<input type="radio" name="pal" value="' + p.id + '">' +
+    '<div class="pal-top"><b>' + p.name + '</b><p>' + p.desc + '</p></div>' +
+    '<div class="sw">' + p.sw.map(function (s) { return '<span' + (s[2] ? ' class="l"' : '') + ' style="background:' + s[0] + '">' + s[0] + '<br>' + s[1] + '</span>'; }).join('') + '</div>' +
+    '<div class="mock"><div class="mock-hd"><span class="wm">DSS<small>㈜디에스에스 · SINCE 2006</small></span><i>회사소개 · 수리 서비스 · 필드 서비스</i></div>' +
+    '<div class="mock-hero"><div class="eb">RF EQUIPMENT · SALES / REPAIR / FIELD SERVICE</div><h4>공급에서 끝나지 않습니다.<br><em>수리와 현장</em>까지 책임집니다.</h4><span class="b">수리 서비스 안내</span></div>' +
+    '<div class="mock-body"><div class="mock-card"><b>4주</b>평균 수리 기간</div><div class="mock-card"><b>2006</b>창립 · 20년</div></div></div>' +
+    '</label>';
+}).join('');
+
+// 항목 카드
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+document.getElementById('items').innerHTML = ITEMS.map(function (it) {
+  var pri = { p1: '필수', p2: '권장', p3: '선택', new: '신규' }[it.pri];
+  var shot = it.img
+    ? '<a href="redteam/' + it.img + '.jpg" target="_blank" title="크게 보기"><img src="redteam/' + it.img + '.jpg" alt="' + esc(it.title) + ' — 문제 위치 표시" loading="lazy"></a>'
+    : '<div class="concept"><div class="cc-strip"><small>취급 브랜드 (예시)</small><span class="cc-logo k">KYOSAN</span><span class="cc-logo">[브랜드 2]</span><span class="cc-logo">[브랜드 3]</span><span class="cc-logo">[브랜드 4]</span></div></div>';
+  return '<article class="item" id="it' + it.id + '">' +
+    '<div class="shot">' + shot + '</div>' +
+    '<div class="body">' +
+      '<div class="head"><span class="no">' + it.id + '</span><span class="pri ' + it.pri + '">' + pri + '</span><span class="where">' + esc(it.where) + '</span><h3>' + esc(it.title) + '</h3></div>' +
+      '<p class="row prob"><b>문제</b> ' + esc(it.prob) + '</p>' +
+      '<p class="row prop"><b>제안</b> ' + esc(it.prop) + '</p>' +
+      '<div class="opts">' + it.opts.map(function (o, i) {
+        return '<label class="opt"><input type="radio" name="o' + it.id + '" value="' + i + '"><span>' + esc(o) + (i === it.rec ? '<span class="rec">추천</span>' : '') + '</span></label>';
+      }).join('') + '</div>' +
+      '<textarea class="memo" data-memo="' + it.id + '" placeholder="메모 (선택) — 예: 색은 좀 더 진하게"></textarea>' +
+    '</div></article>';
+}).join('');
+document.getElementById('tot').textContent = ITEMS.length + 1;
+
+// 이벤트
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t.name === 'pal') { state.pal = t.value; save(); }
+  else if (t.name && t.name.charAt(0) === 'o') { state.items[t.name.slice(1)] = +t.value; save(); }
+});
+document.addEventListener('input', function (e) { var id = e.target.getAttribute('data-memo'); if (id) { state.memo[id] = e.target.value; save(); } });
+document.getElementById('pickRec').onclick = function () { if (!state.pal) state.pal = 'A'; ITEMS.forEach(function (it) { state.items[it.id] = it.rec; }); save(); toast('추천안을 모두 선택했습니다'); };
+document.getElementById('reset').onclick = function () { if (confirm('선택과 메모를 모두 지울까요?')) { state = { pal: '', items: {}, memo: {} }; save(); } };
+document.getElementById('toSum').onclick = function () { document.getElementById('summary').scrollIntoView({ behavior: 'smooth' }); };
+document.getElementById('top').onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+document.getElementById('copy').onclick = function () {
+  var ta = document.getElementById('sumText'), txt = ta.value;
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('복사했습니다 — 대화창에 붙여 넣어 주세요'); })
+    .catch(function () { ta.select(); document.execCommand('copy'); toast('복사했습니다'); });
+};
+function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 1800); }
+
+function render() {
+  document.querySelectorAll('input[name=pal]').forEach(function (r) { r.checked = r.value === state.pal; });
+  var n = state.pal ? 1 : 0, lines = ['[DSS 디자인 레드팀 선택 결과]'];
+  var pal = PALETTES.filter(function (p) { return p.id === state.pal; })[0];
+  lines.push('0. 주 색상: ' + (pal ? pal.name + ' (주색 ' + pal.p + ')' : '미선택'));
+  ITEMS.forEach(function (it) {
+    var v = state.items[it.id], card = document.getElementById('it' + it.id);
+    card.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = +r.value === v; });
+    var m = card.querySelector('.memo'); if (m.value !== (state.memo[it.id] || '')) m.value = state.memo[it.id] || '';
+    var chosen = v !== undefined;
+    card.classList.toggle('on', chosen);
+    if (chosen) n++;
+    lines.push(it.id + '. ' + it.title + ' → ' + (chosen ? it.opts[v] : '보류') + (state.memo[it.id] ? '  (메모: ' + state.memo[it.id] + ')' : ''));
+  });
+  document.getElementById('cnt').textContent = n;
+  document.getElementById('sumText').value = lines.join('\n');
+}
+render();
+</script>
+</body>
+</html>

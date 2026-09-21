@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><body><pre id="out"></pre><script>
+// 레드팀 검토용 크롭: [id, 원본캡처, x, y, w, h, [[bx,by,bw,bh,'라벨'], ...]]  (좌표 = 원본 캡처 픽셀)
+var CROPS = [
+  ['01-color',   'index-1440', 0, 0, 1440, 1900, [[0,1240,1440,640,'A'],[0,0,1440,72,'B']]],
+  ['02-hero',    'index-1440', 0, 60, 1440, 410, [[340,130,550,130,'1'],[890,160,500,205,'2']]],
+  ['03-header',  'index-1440', 0, 0, 1440, 80,  [[152,10,218,54,'1'],[610,12,560,46,'2']]],
+  ['04-gap',     'index-1440', 0, 440, 1440, 290, [[0,455,1440,240,'']]],
+  ['05-photos',  'index-1440', 120, 690, 1200, 470, [[158,705,1122,226,'1'],[178,948,1080,26,'2']]],
+  ['06-repairband','index-1440', 0, 1230, 1440, 660, [[150,1550,550,160,'1'],[740,1355,545,410,'2'],[150,1722,170,68,'3']]],
+  ['07-cta',     'index-1440', 0, 1900, 1440, 250, [[152,1966,1132,122,'']]],
+  ['08-footer',  'index-1440', 0, 2160, 1440, 324, [[0,2170,1440,300,'']]],
+  ['09-pagehead','about-1440', 0, 60, 1440, 370, [[840,75,580,295,'1'],[150,372,345,44,'2']]],
+  ['10-process', 'repair-1440', 0, 1000, 1440, 590, [[150,1285,840,130,'1'],[1050,1285,240,198,'2']]],
+  ['11-products','products-1440', 150, 820, 1140, 380, [[158,833,1124,204,'']]],
+  ['12-org',     'about-1440', 120, 1760, 1200, 240, [[155,1795,1130,150,'']]],
+  ['13-cert',    'about-1440', 120, 2440, 1200, 560, [[155,2640,905,335,'']]],
+  ['14-mobile',  'index-390', 0, 0, 390, 700, [[4,58,382,285,'1'],[0,345,390,112,'2']]],
+  ['15-tbd',     'contact-1440', 150, 450, 500, 420, [[280,480,310,370,'']]]
+];
+var out = [], i = 0;
+function next() {
+  if (i >= CROPS.length) { document.getElementById('out').textContent = out.join('\n'); return; }
+  var c = CROPS[i++], img = new Image();
+  img.onload = function () {
+    var S = Math.min(1, 1100 / c[4]);            // 최대 폭 1100px 로 축소
+    var cv = document.createElement('canvas'); cv.width = Math.round(c[4] * S); cv.height = Math.round(c[5] * S);
+    var g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.drawImage(img, c[2], c[3], c[4], c[5], 0, 0, cv.width, cv.height);
+    c[6].forEach(function (b) {
+      var x = (b[0] - c[2]) * S, y = (b[1] - c[3]) * S, w = b[2] * S, h = b[3] * S;
+      g.lineWidth = 4; g.strokeStyle = '#ff2d55'; g.setLineDash([]); g.strokeRect(x + 2, y + 2, w - 4, h - 4);
+      if (b[4]) { g.fillStyle = '#ff2d55'; g.beginPath(); var cx = Math.max(15, x), cy = Math.max(15, y); g.arc(cx, cy, 14, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b[4], cx, cy + 1); }
+    });
+    out.push(c[0] + '|' + cv.toDataURL('image/jpeg', 0.86));
+    next();
+  };
+  img.onerror = function () { out.push(c[0] + '|ERR'); next(); };
+  img.src = '_rt/' + c[1] + '.png';
+}
+next();
+</script>

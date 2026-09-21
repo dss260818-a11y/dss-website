@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8">
+<!-- 회사 로고(흰 배경 PNG) → 흰 배경을 투명으로 바꾸고 여백을 잘라 저장하는 도구.
+     사용: 로컬 서버에서 이 파일을 열고, <pre>에 출력된 data URL 을 저장 (build 와 무관한 1회성 도구) -->
+<body><pre id="o"></pre><script>
+var img = new Image();
+img.onload = function () {
+  var W = img.width, H = img.height;
+  var c = document.createElement('canvas'); c.width = W; c.height = H;
+  var g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  var d = g.getImageData(0, 0, W, H), p = d.data;
+  // 1) 흰 배경 → 투명 (밝기 235 이상)
+  for (var i = 0; i < W * H; i++) {
+    var r = p[i * 4], gg = p[i * 4 + 1], b = p[i * 4 + 2];
+    if (r > 235 && gg > 235 && b > 235) p[i * 4 + 3] = 0;
+  }
+  g.putImageData(d, 0, 0);
+  // 2) 내용 영역 계산 후 여백 2px 만 남기고 자르기
+  var x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
+  for (var k = 0; k < W * H; k++) {
+    if (p[k * 4 + 3] > 24) { var x = k % W, y = (k / W) | 0; if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+  }
+  var pad = 2;
+  x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+  var w = x1 - x0 + 1, h = y1 - y0 + 1;
+  var c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
+  c2.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, w, h);
+  document.getElementById('o').textContent = 'SIZE ' + w + 'x' + h + '\n' + c2.toDataURL('image/png');
+};
+img.src = '../../assets/img/logo-source.png';
+</script>

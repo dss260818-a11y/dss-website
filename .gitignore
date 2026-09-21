@@ -1,0 +1,8 @@
+# 빌드 결과 (node build.mjs 로 언제든 다시 생성)
+dist/
+
+# OS·편집기 부산물
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
