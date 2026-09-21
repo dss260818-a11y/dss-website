@@ -1,93 +1,108 @@
 {
-  "_comment": "채용 공고. id는 상세 페이지 파일명(careers/<id>.html). status: open | closed | always(상시). 문자열 = 모든 언어 공통, {ko, zh, ja} = 언어별. 운영 방식은 발주처 확인 필요 - TBD #6",
+  "_comment": "채용 공고. id는 상세 페이지 파일명(careers/<id>.html). status: open | closed | always(상시). 문자열 = 모든 언어 공통, {ko, zh, ja, en} = 언어별. 운영 방식은 발주처 확인 필요 - TBD #6",
   "items": [
     {
       "id": "field-engineer",
       "title": {
         "ko": "[공고 제목 · 예: 필드 서비스 엔지니어]",
         "zh": "[职位名称 · 例：现场服务工程师]",
-        "ja": "[募集職種 · 例：フィールドサービスエンジニア]"
+        "ja": "[募集職種 · 例：フィールドサービスエンジニア]",
+        "en": "[Job title · e.g. Field Service Engineer]"
       },
       "team": {
         "ko": "[부서]",
         "zh": "[部门]",
-        "ja": "[部署]"
+        "ja": "[部署]",
+        "en": "[Department]"
       },
       "type": {
         "ko": "[고용 형태]",
         "zh": "[雇佣形式]",
-        "ja": "[雇用形態]"
+        "ja": "[雇用形態]",
+        "en": "[Employment type]"
       },
       "location": {
         "ko": "[근무지]",
         "zh": "[工作地点]",
-        "ja": "[勤務地]"
+        "ja": "[勤務地]",
+        "en": "[Work location]"
       },
       "status": "always",
       "period": {
         "ko": "[모집 기간 · 상시면 삭제]",
         "zh": "[招聘期间 · 常年招聘则删除]",
-        "ja": "[募集期間 · 通年の場合は削除]"
+        "ja": "[募集期間 · 通年の場合は削除]",
+        "en": "[Application period · delete if always open]"
       },
       "sections": [
         {
           "h": {
             "ko": "담당 업무",
             "zh": "工作内容",
-            "ja": "業務内容"
+            "ja": "業務内容",
+            "en": "Responsibilities"
           },
           "body": {
             "ko": "[담당 업무 · 3~5개 항목]",
             "zh": "[工作内容 · 3~5项]",
-            "ja": "[業務内容 · 3~5項目]"
+            "ja": "[業務内容 · 3~5項目]",
+            "en": "[Responsibilities · 3-5 items]"
           }
         },
         {
           "h": {
             "ko": "자격 요건",
             "zh": "任职要求",
-            "ja": "応募資格"
+            "ja": "応募資格",
+            "en": "Requirements"
           },
           "body": {
             "ko": "[자격 요건 · 3~5개 항목]",
             "zh": "[任职要求 · 3~5项]",
-            "ja": "[応募資格 · 3~5項目]"
+            "ja": "[応募資格 · 3~5項目]",
+            "en": "[Requirements · 3-5 items]"
           }
         },
         {
           "h": {
             "ko": "우대 사항",
             "zh": "优先条件",
-            "ja": "歓迎条件"
+            "ja": "歓迎条件",
+            "en": "Preferred Qualifications"
           },
           "body": {
             "ko": "[우대 사항 · 2~4개 항목]",
             "zh": "[优先条件 · 2~4项]",
-            "ja": "[歓迎条件 · 2~4項目]"
+            "ja": "[歓迎条件 · 2~4項目]",
+            "en": "[Preferred qualifications · 2-4 items]"
           }
         },
         {
           "h": {
             "ko": "근무 조건",
             "zh": "工作条件",
-            "ja": "勤務条件"
+            "ja": "勤務条件",
+            "en": "Terms of Employment"
           },
           "body": {
             "ko": "[근무 형태·급여·복리후생 · 3~5개 항목]",
             "zh": "[工作形式·薪资·福利 · 3~5项]",
-            "ja": "[勤務形態・給与・福利厚生 · 3~5項目]"
+            "ja": "[勤務形態・給与・福利厚生 · 3~5項目]",
+            "en": "[Working arrangement, salary and benefits · 3-5 items]"
           }
         },
         {
           "h": {
             "ko": "전형 절차",
             "zh": "招聘流程",
-            "ja": "選考プロセス"
+            "ja": "選考プロセス",
+            "en": "Selection Process"
           },
           "body": {
             "ko": "[전형 절차 · 1줄, 예: 서류 → 면접 → 최종 합격]",
             "zh": "[招聘流程 · 1行，例：简历筛选 → 面试 → 录用]",
-            "ja": "[選考プロセス · 1行、例：書類選考 → 面接 → 内定]"
+            "ja": "[選考プロセス · 1行、例：書類選考 → 面接 → 内定]",
+            "en": "[Selection process · 1 line, e.g. document screening to interview to offer]"
           }
         }
       ]
@@ -97,88 +112,103 @@
       "title": {
         "ko": "[공고 제목 · 예: RF 장비 수리 기술자]",
         "zh": "[职位名称 · 例：RF设备维修技术员]",
-        "ja": "[募集職種 · 例：RF機器修理技術者]"
+        "ja": "[募集職種 · 例：RF機器修理技術者]",
+        "en": "[Job title · e.g. RF Equipment Repair Technician]"
       },
       "team": {
         "ko": "[부서]",
         "zh": "[部门]",
-        "ja": "[部署]"
+        "ja": "[部署]",
+        "en": "[Department]"
       },
       "type": {
         "ko": "[고용 형태]",
         "zh": "[雇佣形式]",
-        "ja": "[雇用形態]"
+        "ja": "[雇用形態]",
+        "en": "[Employment type]"
       },
       "location": {
         "ko": "[근무지]",
         "zh": "[工作地点]",
-        "ja": "[勤務地]"
+        "ja": "[勤務地]",
+        "en": "[Work location]"
       },
       "status": "open",
       "period": {
         "ko": "[모집 기간]",
         "zh": "[招聘期间]",
-        "ja": "[募集期間]"
+        "ja": "[募集期間]",
+        "en": "[Application period]"
       },
       "sections": [
         {
           "h": {
             "ko": "담당 업무",
             "zh": "工作内容",
-            "ja": "業務内容"
+            "ja": "業務内容",
+            "en": "Responsibilities"
           },
           "body": {
             "ko": "[담당 업무 · 3~5개 항목]",
             "zh": "[工作内容 · 3~5项]",
-            "ja": "[業務内容 · 3~5項目]"
+            "ja": "[業務内容 · 3~5項目]",
+            "en": "[Responsibilities · 3-5 items]"
           }
         },
         {
           "h": {
             "ko": "자격 요건",
             "zh": "任职要求",
-            "ja": "応募資格"
+            "ja": "応募資格",
+            "en": "Requirements"
           },
           "body": {
             "ko": "[자격 요건 · 3~5개 항목]",
             "zh": "[任职要求 · 3~5项]",
-            "ja": "[応募資格 · 3~5項目]"
+            "ja": "[応募資格 · 3~5項目]",
+            "en": "[Requirements · 3-5 items]"
           }
         },
         {
           "h": {
             "ko": "우대 사항",
             "zh": "优先条件",
-            "ja": "歓迎条件"
+            "ja": "歓迎条件",
+            "en": "Preferred Qualifications"
           },
           "body": {
             "ko": "[우대 사항 · 2~4개 항목]",
             "zh": "[优先条件 · 2~4项]",
-            "ja": "[歓迎条件 · 2~4項目]"
+            "ja": "[歓迎条件 · 2~4項目]",
+            "en": "[Preferred qualifications · 2-4 items]"
           }
         },
         {
           "h": {
             "ko": "근무 조건",
             "zh": "工作条件",
-            "ja": "勤務条件"
+            "ja": "勤務条件",
+            "en": "Terms of Employment"
           },
           "body": {
             "ko": "[근무 형태·급여·복리후생 · 3~5개 항목]",
             "zh": "[工作形式·薪资·福利 · 3~5项]",
-            "ja": "[勤務形態・給与・福利厚生 · 3~5項目]"
+            "ja": "[勤務形態・給与・福利厚生 · 3~5項目]",
+            "en": "[Working arrangement, salary and benefits · 3-5 items]"
           }
         },
         {
           "h": {
             "ko": "전형 절차",
             "zh": "招聘流程",
-            "ja": "選考プロセス"
+            "ja": "選考プロセス",
+            "en": "Selection Process"
           },
           "body": {
             "ko": "[전형 절차 · 1줄, 예: 서류 → 면접 → 최종 합격]",
             "zh": "[招聘流程 · 1行，例：简历筛选 → 面试 → 录用]",
-            "ja": "[選考プロセス · 1行、例：書類選考 → 面接 → 内定]"
+            "ja": "[選考プロセス · 1行、例：書類選考 → 面接 → 内定]",
+            "en": "[Selection process · 1 line, e.g. document screening to interview to offer]"
           }
         }
       ]

@@ -1,20 +1,20 @@
 {
-  "_comment": "취급제품 목록. brand/category 값으로 자동 분류. image가 null이거나 파일이 없으면 '이미지 없음' 대체 레이아웃. 삭제 대상 사진은 image를 null로. 문자열 = 모든 언어 공통(모델명 등), {ko, zh, ja} = 언어별. (전체 목록·브랜드는 발주처 확인 필요 - TBD #1, #2)",
+  "_comment": "취급제품 목록. brand/category 값으로 자동 분류. image가 null이거나 파일이 없으면 '이미지 없음' 대체 레이아웃. 삭제 대상 사진은 image를 null로. 문자열 = 모든 언어 공통(모델명 등), {ko, zh, ja, en} = 언어별. (전체 목록·브랜드는 발주처 확인 필요 - TBD #1, #2)",
   "brands": [
-    { "id": "kyosan", "name": "KYOSAN", "desc": { "ko": "[브랜드 소개 · 1~2줄]", "zh": "[品牌介绍 · 1~2行]", "ja": "[ブランド紹介 · 1~2行]" } },
-    { "id": "tbd", "name": { "ko": "[브랜드명 2]", "zh": "[品牌名称 2]", "ja": "[ブランド名 2]" }, "desc": { "ko": "[브랜드 소개 · 1~2줄]", "zh": "[品牌介绍 · 1~2行]", "ja": "[ブランド紹介 · 1~2行]" } }
+    { "id": "kyosan", "name": "KYOSAN", "desc": { "ko": "[브랜드 소개 · 1~2줄]", "zh": "[品牌介绍 · 1~2行]", "ja": "[ブランド紹介 · 1~2行]", "en": "[Brand introduction · 1-2 lines]" } },
+    { "id": "tbd", "name": { "ko": "[브랜드명 2]", "zh": "[品牌名称 2]", "ja": "[ブランド名 2]", "en": "[Brand name 2]" }, "desc": { "ko": "[브랜드 소개 · 1~2줄]", "zh": "[品牌介绍 · 1~2行]", "ja": "[ブランド紹介 · 1~2行]", "en": "[Brand introduction · 1-2 lines]" } }
   ],
   "categories": [
     { "id": "rf-generator", "name": "RF Generator" },
     { "id": "matching-box", "name": "Matching Box" },
     { "id": "tc", "name": "T/C" },
-    { "id": "etc", "name": { "ko": "[품목명]", "zh": "[品类名称]", "ja": "[品目名]" } }
+    { "id": "etc", "name": { "ko": "[품목명]", "zh": "[品类名称]", "ja": "[品目名]", "en": "[Category name]" } }
   ],
   "items": [
-    { "brand": "kyosan", "category": "rf-generator", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]" }, "image": null, "repair": true },
-    { "brand": "kyosan", "category": "rf-generator", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]" }, "image": null, "repair": true },
-    { "brand": "kyosan", "category": "matching-box", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]" }, "image": null, "repair": true },
-    { "brand": "kyosan", "category": "tc", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]" }, "image": null, "repair": true },
-    { "brand": "tbd", "category": "etc", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]" }, "image": null, "repair": false }
+    { "brand": "kyosan", "category": "rf-generator", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]", "en": "[Model name]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]", "en": "[Key specifications · 1 line]" }, "image": null, "repair": true },
+    { "brand": "kyosan", "category": "rf-generator", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]", "en": "[Model name]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]", "en": "[Key specifications · 1 line]" }, "image": null, "repair": true },
+    { "brand": "kyosan", "category": "matching-box", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]", "en": "[Model name]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]", "en": "[Key specifications · 1 line]" }, "image": null, "repair": true },
+    { "brand": "kyosan", "category": "tc", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]", "en": "[Model name]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]", "en": "[Key specifications · 1 line]" }, "image": null, "repair": true },
+    { "brand": "tbd", "category": "etc", "name": { "ko": "[모델명]", "zh": "[型号]", "ja": "[型番]", "en": "[Model name]" }, "spec": { "ko": "[주요 사양 · 1줄]", "zh": "[主要规格 · 1行]", "ja": "[主な仕様 · 1行]", "en": "[Key specifications · 1 line]" }, "image": null, "repair": false }
   ]
 }

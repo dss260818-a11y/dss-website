@@ -1,7 +1,7 @@
 // DSS 웹사이트 빌드 스크립트 (외부 의존성 없음)
 //   node build.mjs   → dist/ 생성
 // 언어 추가: src/i18n/<lang>.json 과 src/pages/<lang>/ 를 만들면 dist/<lang>/ 가 자동 생성된다.
-// 데이터(src/data/*.json)의 문자열 값은 "모든 언어 공통" 문자열 또는 { "ko": …, "zh": …, "ja": … } 객체.
+// 데이터(src/data/*.json)의 문자열 값은 "모든 언어 공통" 문자열 또는 { "ko": …, "zh": …, "ja": …, "en": … } 객체.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,8 +15,8 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 // 언어 순서 = 헤더 언어 메뉴 순서. src/i18n + src/pages 가 모두 있는 언어만 빌드된다.
 const LANG_ORDER = ['ko', 'zh', 'ja', 'en'];
 const DEFAULT_LANG = 'ko';
-// 메뉴에 '준비중'으로만 노출할 언어 (영문 페이지는 이번 범위 제외)
-const PLANNED = [{ lang: 'en', htmlLang: 'en', label: 'English' }];
+// 메뉴에 '준비중'으로만 노출할 언어 (페이지가 아직 없는 언어를 예고할 때 사용)
+const PLANNED = []; // 예: [{ lang: 'en', htmlLang: 'en', label: 'English' }]
 const LANGS = LANG_ORDER.filter(l =>
   fs.existsSync(path.join(SRC, 'i18n', l + '.json')) && fs.existsSync(path.join(SRC, 'pages', l)));
 const I18N = Object.fromEntries(LANGS.map(l => [l, readJSON(path.join(SRC, 'i18n', l + '.json'))]));

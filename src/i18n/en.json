@@ -1,0 +1,69 @@
+{
+  "lang": "en",
+  "htmlLang": "en",
+  "label": "English",
+  "tagline": "From sales to repair and field service",
+  "nav": {
+    "about": "About",
+    "products": "Products",
+    "repair": "Repair Service",
+    "field": "Field Service",
+    "resources": "Resources",
+    "careers": "Careers",
+    "contact": "Contact"
+  },
+  "langSwitch": {
+    "label": "Select language",
+    "soon": "coming soon"
+  },
+  "menu": "Menu",
+  "skip": "Skip to main content",
+  "footer": {
+    "companyLabel": "Company",
+    "company": "DSS Co., Ltd.",
+    "ceo": "CEO",
+    "bizNo": "Business reg. no.",
+    "address": "Address",
+    "tel": "Tel",
+    "email": "Email",
+    "copy": "All rights reserved."
+  },
+  "common": {
+    "download": "Download",
+    "fileSoon": "File coming soon",
+    "all": "All",
+    "search": "Search",
+    "noResult": "No items match your criteria."
+  },
+  "ui": {
+    "homeAria": "DSS home",
+    "gnbAria": "Main menu",
+    "photo": "Photo",
+    "mapTitle": "Map area",
+    "mapHelp": "Enter the map embed URL in mapEmbedUrl in src/data/site.json",
+    "mapIframe": "Location map",
+    "brand": "Brand",
+    "category": "Category",
+    "brandsTitle": "Brands We Handle",
+    "productsTitle": "Product List",
+    "repairTarget": "Repair service available →",
+    "resSearch": "Search by title or brand",
+    "resHead": [
+      "Category",
+      "Title",
+      "Brand",
+      "Date"
+    ],
+    "status": {
+      "open": "Now hiring",
+      "always": "Always open",
+      "closed": "Closed"
+    },
+    "always": "Always",
+    "applyTitle": "How to Apply",
+    "applyBody": "Please email your resume and cover letter (free format) to the address below, with the job title in the subject line.",
+    "applyNote": "[Documents required and how applicants are contacted · 1-2 lines]",
+    "back": "← Back to list",
+    "tbdTitle": "To be confirmed · replace after client confirmation"
+  }
+}
