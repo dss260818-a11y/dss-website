@@ -8,9 +8,9 @@
     "products": "Products",
     "repair": "Repair Service",
     "field": "Field Service",
-    "resources": "Resources",
+    "inquiry": "Online Inquiry",
     "careers": "Careers",
-    "contact": "Contact"
+    "contact": "Directions"
   },
   "langSwitch": {
     "label": "Select language",
@@ -44,9 +44,9 @@
     "mapIframe": "Location map",
     "brand": "Brand",
     "category": "Category",
-    "brandsTitle": "Brands We Handle",
+    "brandsTitle": "Partners",
     "productsTitle": "Product List",
-    "repairTarget": "Repair service available →",
+    "repairTarget": "Repair service available",
     "resSearch": "Search by title or brand",
     "resHead": [
       "Category",
@@ -64,6 +64,9 @@
     "applyBody": "Please email your resume and cover letter (free format) to the address below, with the job title in the subject line.",
     "applyNote": "[Documents required and how applicants are contacted · 1-2 lines]",
     "back": "← Back to list",
-    "tbdTitle": "To be confirmed · replace after client confirmation"
+    "tbdTitle": "To be confirmed · replace after client confirmation",
+    "brandNoItems": "Products coming soon",
+    "website": "Website",
+    "noJobs": "There are no open positions at the moment. If you would like to apply, please send your documents to the email address below."
   }
 }

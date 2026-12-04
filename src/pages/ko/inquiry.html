@@ -1,0 +1,48 @@
+<!-- title: 온라인 문의 | DSS | desc: 제품·수리·견적 문의를 온라인으로 남겨 주세요. 담당자가 이메일로 답변드립니다. -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Online Inquiry</p>
+    <h1>온라인 문의</h1>
+    <p class="lead">문의사항이 있으시면 언제든지 문의 주세요! 아래 양식을 보내 주시면 담당자에게 바로 전달되고, 이메일 또는 전화로 답변드립니다.</p>
+  </div>
+</section>
+
+<section class="section" id="inquiry">
+  <div class="wrap inquiry-wrap">
+    <form class="inquiry-form" data-inquiry action="{{site.inquiryAction}}" method="POST" data-endpoint="{{site.inquiryAjax}}"
+      data-msg-sending="보내는 중입니다…" data-msg-ok="문의가 접수되었습니다. 담당자가 확인 후 연락드리겠습니다." data-msg-fail="전송하지 못했습니다. 잠시 후 다시 시도하시거나 {{site.email}} 또는 {{site.tel}} 로 연락 주세요.">
+      <input type="hidden" name="_subject" value="[DSS 홈페이지] 온라인 문의">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="페이지언어" value="한국어">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="ff-grid">
+        <label class="ff"><span class="ff-label">회사명</span><input type="text" name="회사명" autocomplete="organization"></label>
+        <label class="ff"><span class="ff-label">담당자 성함 <b aria-hidden="true">*</b></span><input type="text" name="담당자" required autocomplete="name"></label>
+        <label class="ff"><span class="ff-label">이메일 <b aria-hidden="true">*</b></span><input type="email" name="email" required autocomplete="email"></label>
+        <label class="ff"><span class="ff-label">연락처</span><input type="tel" name="연락처" autocomplete="tel"></label>
+        <label class="ff"><span class="ff-label">문의 유형 <b aria-hidden="true">*</b></span><select name="문의유형" required><option value="">선택해 주세요</option><option value="제품 문의">제품 문의</option><option value="수리 문의">수리 문의</option><option value="견적 요청">견적 요청</option><option value="기타">기타</option></select></label>
+        <label class="ff"><span class="ff-label">제품·모델명</span><input type="text" name="제품·모델"></label>
+        <label class="ff ff-wide"><span class="ff-label">문의 내용 <b aria-hidden="true">*</b></span><textarea name="문의내용" rows="7" required placeholder="장비 모델명, 시리얼 번호, 증상 등을 적어 주시면 더 빠르게 안내해 드립니다."></textarea></label>
+      </div>
+      <fieldset class="consent">
+        <legend>개인정보 수집·이용 동의 (필수)</legend>
+        <p>수집 항목: 회사명, 성함, 이메일, 연락처 · 이용 목적: 문의 확인 및 답변 · 보유 기간: [보유 기간 · 예: 문의 처리 후 1년]</p>
+        <label class="check"><input type="checkbox" name="개인정보동의" value="동의" required> 위 내용에 동의합니다.</label>
+      </fieldset>
+      <div class="form-foot">
+        <p class="note">* 표시는 필수 항목입니다.</p>
+        <button type="submit" class="btn">문의 보내기</button>
+      </div>
+      <p class="form-status" role="status" aria-live="polite" hidden></p>
+    </form>
+    <aside class="inquiry-side">
+      <h2>전화·이메일 문의</h2>
+      <dl>
+        <div><dt>대표전화</dt><dd>{{site.tel}}</dd></div>
+        <div><dt>이메일</dt><dd>{{site.email}}</dd></div>
+        <div><dt>상담 시간</dt><dd>{{site.hours}}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>

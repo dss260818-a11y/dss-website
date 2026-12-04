@@ -1,0 +1,48 @@
+<!-- title: オンラインお問い合わせ | DSS | desc: 製品・修理・お見積りのお問い合わせをオンラインで受け付けています。担当者がメールでご返信します。 -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Online Inquiry</p>
+    <h1>オンラインお問い合わせ</h1>
+    <p class="lead">ご不明な点がございましたら、お気軽にお問い合わせください。下記フォームを送信いただくと担当者に直接届き、メールまたはお電話でご返信します。</p>
+  </div>
+</section>
+
+<section class="section" id="inquiry">
+  <div class="wrap inquiry-wrap">
+    <form class="inquiry-form" data-inquiry action="{{site.inquiryAction}}" method="POST" data-endpoint="{{site.inquiryAjax}}"
+      data-msg-sending="送信中です…" data-msg-ok="お問い合わせを受け付けました。担当者より折り返しご連絡いたします。" data-msg-fail="送信できませんでした。しばらくしてから再度お試しいただくか、{{site.email}} / {{site.tel}} までご連絡ください。">
+      <input type="hidden" name="_subject" value="[DSS 홈페이지] 온라인 문의">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="페이지언어" value="일본어">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="ff-grid">
+        <label class="ff"><span class="ff-label">会社名</span><input type="text" name="회사명" autocomplete="organization"></label>
+        <label class="ff"><span class="ff-label">ご担当者名 <b aria-hidden="true">*</b></span><input type="text" name="담당자" required autocomplete="name"></label>
+        <label class="ff"><span class="ff-label">メールアドレス <b aria-hidden="true">*</b></span><input type="email" name="email" required autocomplete="email"></label>
+        <label class="ff"><span class="ff-label">電話番号</span><input type="tel" name="연락처" autocomplete="tel"></label>
+        <label class="ff"><span class="ff-label">お問い合わせ種別 <b aria-hidden="true">*</b></span><select name="문의유형" required><option value="">選択してください</option><option value="제품 문의">製品について</option><option value="수리 문의">修理について</option><option value="견적 요청">お見積り依頼</option><option value="기타">その他</option></select></label>
+        <label class="ff"><span class="ff-label">製品・型番</span><input type="text" name="제품·모델"></label>
+        <label class="ff ff-wide"><span class="ff-label">お問い合わせ内容 <b aria-hidden="true">*</b></span><textarea name="문의내용" rows="7" required placeholder="機器の型番、シリアル番号、症状などをご記入いただくと、よりスムーズにご案内できます。"></textarea></label>
+      </div>
+      <fieldset class="consent">
+        <legend>個人情報の収集・利用への同意（必須）</legend>
+        <p>収集項目：会社名、氏名、メールアドレス、電話番号 · 利用目的：お問い合わせの確認と回答 · 保有期間：[保有期間 · 例：対応完了後1年]</p>
+        <label class="check"><input type="checkbox" name="개인정보동의" value="동의" required> 上記に同意します。</label>
+      </fieldset>
+      <div class="form-foot">
+        <p class="note">* は必須項目です。</p>
+        <button type="submit" class="btn">送信する</button>
+      </div>
+      <p class="form-status" role="status" aria-live="polite" hidden></p>
+    </form>
+    <aside class="inquiry-side">
+      <h2>お電話・メールでのお問い合わせ</h2>
+      <dl>
+        <div><dt>代表電話</dt><dd>{{site.tel}}</dd></div>
+        <div><dt>メール</dt><dd>{{site.email}}</dd></div>
+        <div><dt>受付時間</dt><dd>{{site.hours}}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>

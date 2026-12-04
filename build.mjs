@@ -13,7 +13,7 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // 언어 순서 = 헤더 언어 메뉴 순서. src/i18n + src/pages 가 모두 있는 언어만 빌드된다.
-const LANG_ORDER = ['ko', 'zh', 'ja', 'en'];
+const LANG_ORDER = ['ko', 'ja', 'zh', 'en'];
 const DEFAULT_LANG = 'ko';
 // 메뉴에 '준비중'으로만 노출할 언어 (페이지가 아직 없는 언어를 예고할 때 사용)
 const PLANNED = []; // 예: [{ lang: 'en', htmlLang: 'en', label: 'English' }]
@@ -35,9 +35,7 @@ const PAGES = [
   { file: 'index', nav: null },
   { file: 'about', nav: 'about' },
   { file: 'products', nav: 'products' },
-  { file: 'repair', nav: 'repair', header: false },
-  { file: 'field-service', nav: 'field', header: false },
-  { file: 'resources', nav: 'resources' },
+  { file: 'inquiry', nav: 'inquiry' }, // 2026-11-25 자료실 → 온라인 문의 (resources.json·renderResources 는 남겨 둠)
   { file: 'careers', nav: 'careers' },
   { file: 'contact', nav: 'contact' },
 ];
@@ -58,21 +56,14 @@ const ICON_CHEV = '<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><
 function header(t, cur, base, lang, relPath) {
   const items = PAGES.filter(p => p.nav && p.header !== false).map(p =>
     `<li><a href="${base}${lang}/${p.file}.html"${cur === p.file ? ' aria-current="page"' : ''}>${esc(t.nav[p.nav])}</a></li>`).join('');
-  const opts = [
-    ...LANGS.map(l => ({ lang: l, htmlLang: I18N[l].htmlLang, label: I18N[l].label, live: true })),
-    ...PLANNED.filter(p => !LANGS.includes(p.lang)),
-  ].map(l => l.live
-    ? `<li><a href="${base}${l.lang}/${relPath}.html" hreflang="${l.htmlLang}" lang="${l.htmlLang}" data-set-lang="${l.lang}"${l.lang === lang ? ' aria-current="true"' : ''}>${esc(l.label)}</a></li>`
-    : `<li><span class="lang-soon" lang="${l.htmlLang}">${esc(l.label)} <small>${esc(t.langSwitch.soon)}</small></span></li>`).join('');
+  // 2026-11-30 언어 선택 = 국기 (assets/img/flags/<lang>.svg). 누르면 같은 페이지의 그 언어판으로 이동
+  const flags = LANGS.map(l => `<a class="flag" href="${base}${l}/${relPath}.html" hreflang="${I18N[l].htmlLang}" lang="${I18N[l].htmlLang}" data-set-lang="${l}" title="${esc(I18N[l].label)}" aria-label="${esc(I18N[l].label)}"${l === lang ? ' aria-current="true"' : ''}><img src="${base}assets/img/flags/${l}.svg" alt="" width="27" height="18"></a>`).join('');
   return `<a class="skip" href="#main">${esc(t.skip)}</a>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand-link" href="${base}${lang}/index.html" aria-label="${esc(t.ui.homeAria)}">${wordmark(t, base)}</a>
     <nav class="gnb" id="gnb" aria-label="${esc(t.ui.gnbAria)}"><ul>${items}</ul></nav>
-    <details class="lang">
-      <summary aria-label="${esc(t.langSwitch.label)}: ${esc(t.label)}">${ICON_GLOBE}<span class="lang-cur">${esc(t.label)}</span>${ICON_CHEV}</summary>
-      <ul class="lang-menu">${opts}</ul>
-    </details>
+    <nav class="lang-flags" aria-label="${esc(t.langSwitch.label)}">${flags}</nav>
     <button class="menu-btn" type="button" aria-controls="gnb" aria-expanded="false"><span class="bars" aria-hidden="true"></span><span class="sr">${esc(t.menu)}</span></button>
   </div>
 </header>`;
@@ -109,10 +100,22 @@ function imgSlot(slot, label, ratio, base) {
 
 // 취급 브랜드 띠 (레드팀 18): products.json 의 브랜드. assets/img/brand-<id>.(png|svg|jpg) 로고가 있으면 로고, 없으면 글자 로고
 function renderBrands(t, base, lang) {
+  // 로고에 마우스를 올리거나(포커스·탭) 하면 해당 브랜드 제품(items 의 brand)이 팝업으로 뜸
+  const href = `${base}${lang}/products.html`;
   const logos = products.brands.map(b => {
     const file = ['png', 'svg', 'jpg', 'webp'].map(e => `img/brand-${b.id}.${e}`).find(hasAsset);
     const name = L(b.name, lang);
-    return file ? `<li><img src="${base}assets/${file}" alt="${esc(name)}"></li>` : `<li><span class="brand-word">${esc(name)}</span></li>`;
+    const mark = file ? `<img src="${base}assets/${file}" alt="${esc(name)}">` : `<span class="brand-word">${esc(name)}</span>`;
+    const items = products.items.filter(p => p.brand === b.id);
+    const list = items.length
+      ? `<ul class="bp-list">${items.map(p => {
+          const pn = L(p.name, lang);
+          const img = hasAsset(p.image) ? `<img src="${base}assets/${esc(p.image)}" alt="" loading="lazy">` : `<span class="bp-noimg"></span>`;
+          return `<li>${img}<span>${esc(pn)}</span></li>`;
+        }).join('')}</ul>`
+      : `<p class="bp-empty">${esc(t.ui.brandNoItems)}</p>`;
+    return `<li class="brand-item"><a class="brand-mark" href="${href}" data-brand="${esc(b.id)}" data-brand-name="${esc(name)}" aria-describedby="bp-${esc(b.id)}"${(products.homeBrands || []).includes(b.id) ? " aria-current=\"true\"" : ""}>${mark}</a>
+      <div class="brand-pop" id="bp-${esc(b.id)}" role="tooltip"><p class="bp-title">${esc(name)}</p>${list}</div></li>`;
   }).join('');
   return `<section class="brand-strip" aria-label="${esc(t.ui.brandsTitle)}"><div class="wrap">
     <p class="brand-strip-label">${esc(t.ui.brandsTitle)}</p>
@@ -132,36 +135,72 @@ function renderProducts(t, base, lang) {
   const brandName = Object.fromEntries(products.brands.map(b => [b.id, L(b.name, lang)]));
   const catName = Object.fromEntries(products.categories.map(c => [c.id, L(c.name, lang)]));
   const chip = (group, id, name, on) => `<button type="button" class="chip" data-filter-${group}="${esc(id)}" aria-pressed="${on}">${esc(name)}</button>`;
+  const itemBrands = products.brands.filter(b => products.items.some(p => p.brand === b.id));
   const filters = `<div class="filters" data-filter-root>
-    <div class="filter-row"><span class="filter-label">${esc(t.ui.brand)}</span>${chip('brand', 'all', t.common.all, true)}${products.brands.map(b => chip('brand', b.id, brandName[b.id], false)).join('')}</div>
-    <div class="filter-row"><span class="filter-label">${esc(t.ui.category)}</span>${chip('cat', 'all', t.common.all, true)}${products.categories.map(c => chip('cat', c.id, catName[c.id], false)).join('')}</div>
+    ${itemBrands.length ? `<div class="filter-row"><span class="filter-label">${esc(t.ui.brand)}</span>${chip('brand', 'all', t.common.all, true)}${itemBrands.map(b => chip('brand', b.id, brandName[b.id], false)).join('')}</div>` : ''}
+    ${products.categories.length > 1 ? `<div class="filter-row"><span class="filter-label">${esc(t.ui.category)}</span>${chip('cat', 'all', t.common.all, true)}${products.categories.map(c => chip('cat', c.id, catName[c.id], false)).join('')}</div>` : ''}
   </div>`;
   const cards = products.items.map(p => {
     const ok = hasAsset(p.image);
     const name = L(p.name, lang);
     const media = ok
       ? `<div class="pc-media"><img src="${base}assets/${esc(p.image)}" alt="${esc(name)}" loading="lazy"></div>`
-      : `<div class="pc-media pc-noimg" aria-hidden="true"><span class="pc-noimg-icon">${CAT_ICON[p.category] || CAT_ICON.default}</span><span class="pc-noimg-cat">${esc(catName[p.category])}</span><span class="pc-noimg-brand">${esc(brandName[p.brand])}</span></div>`;
-    return `<article class="product-card${ok ? '' : ' is-noimg'}" data-brand="${esc(p.brand)}" data-cat="${esc(p.category)}">
+      : `<div class="pc-media pc-noimg" aria-hidden="true"><span class="pc-noimg-icon">${CAT_ICON[p.category] || CAT_ICON.default}</span><span class="pc-noimg-cat">${esc(catName[p.category])}</span>${p.brand ? `<span class="pc-noimg-brand">${esc(brandName[p.brand])}</span>` : ''}</div>`;
+    return `<article class="product-card${ok ? '' : ' is-noimg'}" data-brand="${esc(p.brand || '')}" data-cat="${esc(p.category)}">
       ${media}
       <div class="pc-body">
-        <p class="pc-meta">${esc(brandName[p.brand])} · ${esc(catName[p.category])}</p>
+        <p class="pc-meta">${p.brand ? esc(brandName[p.brand]) + ' · ' : ''}${esc(catName[p.category])}</p>
         <h3 class="pc-name">${esc(name)}</h3>
-        <p class="pc-spec">${esc(L(p.spec, lang))}</p>
-        ${p.repair ? `<a class="pc-tag" href="repair.html">${esc(t.ui.repairTarget)}</a>` : ''}
+        ${L(p.spec, lang) ? `<p class="pc-spec">${esc(L(p.spec, lang))}</p>` : ''}
+        ${p.repair ? `<span class="pc-tag">${esc(t.ui.repairTarget)}</span>` : ''}
       </div>
     </article>`;
   }).join('');
   const brandIntro = products.brands.map(b =>
-    `<div class="brand-row"><h3>${esc(brandName[b.id])}</h3><p>${esc(L(b.desc, lang))}</p></div>`).join('');
+    `<div class="brand-row">${['png', 'svg', 'jpg', 'webp'].map(e => `img/brand-${b.id}.${e}`).filter(hasAsset).slice(0, 1).map(f => `<img class="brand-row-logo" src="${base}assets/${f}" alt="">`).join('')}<h3>${esc(brandName[b.id])}</h3><p>${esc(L(b.desc, lang))}</p>${b.url ? `<p class="brand-row-link"><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(t.ui.website)} ↗</a></p>` : ''}</div>`).join('');
   return `<section class="section"><div class="wrap">
     <h2 class="sec-title">${esc(t.ui.brandsTitle)}</h2>
     <div class="brand-list">${brandIntro}</div>
     <h2 class="sec-title">${esc(t.ui.productsTitle)}</h2>
-    ${filters}
+    ${itemBrands.length || products.categories.length > 1 ? filters : ''}
     <div class="product-grid" data-list>${cards}</div>
     <p class="empty" data-empty hidden>${esc(t.common.noResult)}</p>
   </div></section>`;
+}
+
+// 홈의 제품 분야 카드: products.json 의 categories 순서, 분야별 첫 제품 사진 + 품목명 목록
+function renderProductLines(t, base, lang) {
+  // products.json 의 homeBrands 가 있으면 홈에는 그 브랜드 제품만 제품별 카드로 (2026-12-01 교산만).
+  // 다른 브랜드 제품 카드도 hidden 으로 함께 넣어 두고, 위 파트너사 로고를 클릭하면 그 브랜드 제품으로 바뀜 (site.js)
+  if (products.homeBrands?.length) {
+    const order = products.brands.map(b => b.id);
+    const branded = products.items.filter(p => p.brand).sort((a, b) => order.indexOf(a.brand) - order.indexOf(b.brand));
+    const first = products.brands.find(b => b.id === products.homeBrands[0]);
+    return `<p class="line-brand" data-line-brand>${esc(L(first?.name, lang))}</p>
+    <div class="line-grid" data-line-grid>${branded.map(p => `<a class="line-card" href="products.html" data-brand="${esc(p.brand)}"${products.homeBrands.includes(p.brand) ? "" : " hidden"}>
+      ${hasAsset(p.image) ? `<span class="line-media"><img src="${base}assets/${esc(p.image)}" alt="${esc(L(p.name, lang))}" loading="lazy"></span>` : ""}
+      <span class="line-body"><span class="line-name">${esc(L(p.name, lang))}</span>
+      ${L(p.spec, lang) ? `<span class="line-desc">${esc(L(p.spec, lang))}</span>` : ""}</span>
+    </a>`).join("")}</div>`;
+  }
+  if (products.categories.length === 1) {
+    return `<div class="line-grid">${products.items.map(p => `<a class="line-card" href="products.html">
+      ${hasAsset(p.image) ? `<span class="line-media"><img src="${base}assets/${esc(p.image)}" alt="${esc(L(p.name, lang))}" loading="lazy"></span>` : ''}
+      <span class="line-body"><span class="line-name">${esc(L(p.name, lang))}</span>
+      ${L(p.spec, lang) ? `<span class="line-desc">${esc(L(p.spec, lang))}</span>` : ''}</span>
+    </a>`).join('')}</div>`;
+  }
+  const cards = products.categories.map(c => {
+    const items = products.items.filter(p => p.category === c.id);
+    const pic = items.find(p => hasAsset(p.image));
+    return `<a class="line-card" href="products.html">
+      ${pic ? `<span class="line-media"><img src="${base}assets/${esc(pic.image)}" alt="" loading="lazy"></span>` : ''}
+      <span class="line-body"><span class="line-name">${esc(L(c.name, lang))}</span>
+      ${c.desc ? `<span class="line-desc">${esc(L(c.desc, lang))}</span>` : ''}
+      <span class="line-items">${items.map(p => esc(L(p.name, lang))).join(' · ')}</span></span>
+    </a>`;
+  }).join('');
+  return `<div class="line-grid">${cards}</div>`;
 }
 
 function renderResources(t, base, lang) {
@@ -215,7 +254,7 @@ function renderCareerList(t, lang) {
       <span class="job-period">${esc(c.status === 'always' ? t.ui.always : L(c.period, lang))}</span>
     </a></li>`;
   }).join('');
-  return `<ul class="job-list">${rows}</ul>`;
+  return careers.items.length ? `<ul class="job-list">${rows}</ul>` : `<p class="empty-note">${esc(t.ui.noJobs)}</p>`;
 }
 
 function renderCareerDetail(c, t, lang) {
@@ -261,6 +300,7 @@ function expand(body, t, base, lang) {
     .replace(/\{\{img:([^|}]+)\|([^|}]+)(?:\|([^}]+))?\}\}/g, (m, s, l, r) => imgSlot(s.trim(), l.trim(), (r || '4:3').trim(), base))
     .replace(/\{\{brands\}\}/g, () => renderBrands(t, base, lang))
     .replace(/\{\{products\}\}/g, () => renderProducts(t, base, lang))
+    .replace(/\{\{productLines\}\}/g, () => renderProductLines(t, base, lang))
     .replace(/\{\{resources\}\}/g, () => renderResources(t, base, lang))
     .replace(/\{\{careers\}\}/g, () => renderCareerList(t, lang))
     .replace(/\{\{site\.(\w+)\}\}/g, (m, k) => esc(L(site[k], lang)))

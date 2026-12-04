@@ -6,3 +6,13 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.swp
+
+# 비밀정보 (실수로 올라가지 않도록)
+.env
+.env.*
+*.pem
+*.key
+
+# 배포 도구
+.vercel
+node_modules/

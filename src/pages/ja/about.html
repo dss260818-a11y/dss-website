@@ -9,7 +9,9 @@
 
 <nav class="subnav" aria-label="会社概要の目次">
   <div class="wrap"><ul>
-    <li><a href="#greeting">ご挨拶</a></li>
+    <li><a href="#greeting">代表挨拶</a></li>
+    <li><a href="#history">沿革</a></li>
+    <li><a href="#ci">CI紹介</a></li>
     <li><a href="#business">事業領域</a></li>
     <li><a href="#organization">組織・事業所</a></li>
     <li><a href="#certification">取得認証</a></li>
@@ -19,7 +21,7 @@
 <section class="section" id="greeting">
   <div class="wrap greeting">
     <div>
-      <p class="eyebrow">Greeting</p>
+      <p class="eyebrow">CEO Message</p>
       {{img:about-company|社屋または作業場の全景|4:3}}
     </div>
     <div class="greeting-body">
@@ -29,8 +31,74 @@
       <p>これからも社員一同、よりお客様に寄り添った営業と技術面でのサポートができるよう、全力を尽くしてまいります。</p>
       <p>営業・技術・アフターサービスに関して、お客様のご要望に最短時間でお応えすることはもちろん、こちらから出向くサービスを実現できるよう、現在の体制を見直し、最適化に努めてまいります。</p>
       <p class="sign">株式会社DSS 代表 {{site.ceo}}</p>
+      {{img:about-greeting-building|株式会社DSS 社屋外観|562:420}}
     </div>
   </div>
+</section>
+
+<section class="section history" id="history">
+  <div class="wrap">
+    <div class="history-head">
+      <div>
+        <p class="eyebrow">Company History</p>
+        <h2 class="sec-title">会社沿革</h2>
+        <p class="sec-lead">DSSは2006年の創業以来、お客様とともに成長してきました。</p>
+      </div>
+      <button type="button" class="btn btn-ghost history-open" data-dialog="history-dialog">沿革を画像で見る</button>
+    </div>
+    <ol class="tl" data-reveal>
+      <li class="tl-item is-right is-now"><div class="tl-card"><span class="tl-year">2026</span><span class="tl-tag">現在</span><p>持続的な成長と革新</p></div></li>
+      <li class="tl-item is-left"><div class="tl-card"><span class="tl-year">2024.03</span><p>事業拡張に伴い軍浦市へ移転</p></div></li>
+      <li class="tl-era" aria-hidden="true"><span>2006~</span></li>
+      <li class="tl-item is-right"><div class="tl-card"><span class="tl-year">2006</span><p>Etcher及びPCVD装置を韓国・中国・日本・台湾などの主要ディスプレイおよび製造メーカーに大量供給</p></div></li>
+      <li class="tl-item is-left"><div class="tl-card"><span class="tl-year">2006.03</span><p>株式会社鈴木商館 韓国総代理店契約</p><p>株式会社京三製作所の修理拠点（A/Sセンター）契約・開所式</p></div></li>
+    </ol>
+  </div>
+  <dialog class="lightbox" id="history-dialog" aria-label="DSS会社沿革の画像">
+    <form method="dialog"><button class="lightbox-close" aria-label="閉じる">×</button></form>
+    {{img:about-history|DSS会社沿革の画像|1166:1349}}
+  </dialog>
+</section>
+
+<section class="section ci" id="ci">
+  <div class="wrap">
+    <div class="history-head">
+      <div>
+        <p class="eyebrow">Corporate Identity</p>
+        <h2 class="sec-title">CI紹介</h2>
+        <p class="sec-lead">DSSのロゴに込めた3つの文字と3つの色の意味をご紹介します。</p>
+      </div>
+      <button type="button" class="btn btn-ghost history-open" data-dialog="ci-dialog">CIを画像で見る</button>
+    </div>
+    <div class="ci-logo"><img src="../assets/img/logo.png" alt="株式会社DSS ロゴ" width="230" height="62"></div>
+    <ol class="ci-cards" data-reveal>
+      <li class="ci-card is-blue" style="--ci:#0500F3">
+        <dl>
+          <dt>イニシャル</dt><dd class="ci-initial">D</dd>
+          <dt>英語の意味</dt><dd class="ci-word"><b>D</b>ream</dd>
+          <dt>色の意味と象徴</dt><dd class="ci-mean"><strong>信用</strong> / Cryogenics</dd>
+        </dl>
+      </li>
+      <li class="ci-card is-white" style="--ci:#FFFFFF">
+        <dl>
+          <dt>イニシャル</dt><dd class="ci-initial">S</dd>
+          <dt>英語の意味</dt><dd class="ci-word"><b>S</b>ource</dd>
+          <dt>色の意味と象徴</dt><dd class="ci-mean"><strong>純粋</strong> / Vacuum products</dd>
+        </dl>
+      </li>
+      <li class="ci-card is-red" style="--ci:#FC0205">
+        <dl>
+          <dt>イニシャル</dt><dd class="ci-initial">S</dd>
+          <dt>英語の意味</dt><dd class="ci-word"><b>S</b>ystem</dd>
+          <dt>色の意味と象徴</dt><dd class="ci-mean"><strong>情熱</strong> / Power supply</dd>
+        </dl>
+      </li>
+    </ol>
+  </div>
+  <dialog class="lightbox is-wide" id="ci-dialog" aria-label="DSS CI紹介の画像">
+    <form method="dialog"><button class="lightbox-close" aria-label="閉じる">×</button></form>
+    {{img:about-ci|DSS CI紹介の画像|3:2}}
+  </dialog>
 </section>
 
 <section class="section alt" id="business">
@@ -39,10 +107,11 @@
     <h2 class="sec-title">事業領域</h2>
     <p class="sec-lead">販売・修理・フィールドサービス。機器の導入から運用段階まで、ひとつの窓口で対応します。</p>
     <div class="biz-summary">
-      <div><h3>販売</h3><p>[販売事業の概要 · 2~3行]</p><p><a href="products.html">取扱製品 →</a></p></div>
-      <div><h3>修理サービス</h3><p>KYOSAN RF Generator、Matching Box、T/Cの修理。平均4週間、定期的な計測器校正に基づく修理品質管理。</p><p><a href="repair.html">修理サービス →</a></p></div>
-      <div><h3>フィールドサービス</h3><p>[フィールドサービスの概要 · 2~3行]</p><p><a href="field-service.html">フィールドサービス →</a></p></div>
+      <div><h3>販売</h3><p><a href="products.html">取扱製品 →</a></p></div>
+      <div><h3>修理サービス</h3><p class="biz-sub">精密診断と専門的な修理・品質管理</p><p>Kyosanの専門技術力を基に、RF GeneratorおよびMatcherの精密診断から修理、性能検証、出荷検査まで、体系的な品質管理サービスを提供します。</p></div>
+      <div><h3>フィールドサービス</h3><p class="biz-sub">迅速かつ専門的な現場技術サポート</p><p>製品に異常が発生した際は、専門エンジニアが迅速に現場へ伺い、装置の点検と原因分析を行います。体系的な技術サポートと迅速な問題解決により、装置の安定した稼働をサポートいたします。</p></div>
     </div>
+    <div class="biz-banner">{{img:about-business-applications|RF SYSTEM 主な応用分野 — 半導体・ディスプレイ製造工程、プラズマ表面処理・薄膜成膜、産業用RF電源・プラズマ応用装置|1669:942}}</div>
   </div>
 </section>
 
@@ -51,22 +120,18 @@
     <p class="eyebrow">Organization</p>
     <h2 class="sec-title">組織</h2>
     <p class="sec-lead">[組織の紹介 · 1~2行]</p>
-    <div class="org">
-      <div class="org-node top">代表取締役</div>
-      <div class="org-row">
-        <div class="org-node"><b>[部署名 1]</b><span>[担当業務 · 1行]</span></div>
-        <div class="org-node"><b>[部署名 2]</b><span>[担当業務 · 1行]</span></div>
-        <div class="org-node"><b>[部署名 3]</b><span>[担当業務 · 1行]</span></div>
-        <div class="org-node"><b>[部署名 4]</b><span>[担当業務 · 1行]</span></div>
-      </div>
+    <div class="orgx" role="group" aria-label="DSS組織図" data-reveal>
+      <div class="orgx-top"><span class="orgx-badge is-top">代表取締役</span></div>
+      <ol class="orgx-depts">
+        <li class="orgx-dept"><span class="orgx-badge">営業部</span><ul class="orgx-members"><li class="orgx-card is-lead">マネージャー</li><li class="orgx-card">スタッフ</li><li class="orgx-card">スタッフ</li><li class="orgx-card">スタッフ</li></ul></li>
+        <li class="orgx-dept is-office"><span class="orgx-badge">管理部</span><ul class="orgx-members"><li class="orgx-card">監査</li></ul></li>
+        <li class="orgx-dept"><span class="orgx-badge">技術部</span><ul class="orgx-members"><li class="orgx-card is-lead">マネージャー</li><li class="orgx-card">スタッフ</li><li class="orgx-card">スタッフ</li><li class="orgx-card">スタッフ</li></ul></li>
+      </ol>
     </div>
-    <p class="note" style="margin-top:16px">※ 部署数・名称は確定後に調整します。</p>
 
     <h2 class="sec-title" style="margin-top:72px">事業所</h2>
     <div class="site-grid">
-      <div class="site-card"><h3>本社</h3><p>{{site.address}}</p><p class="note">[主な機能 · 例：営業・管理 · 1行]</p></div>
-      <div class="site-card"><h3>[事業所名 · 例：修理センター]</h3><p>[所在地 · 1行]</p><p class="note">[主な機能 · 1行]</p></div>
-      <div class="site-card"><h3>[事業所名 · 必要に応じて]</h3><p>[所在地 · 1行]</p><p class="note">[主な機能 · 1行]</p></div>
+      <div class="site-card"><h3>本社・修理センター</h3><p>{{site.address}}</p></div>
     </div>
     <p style="margin-top:20px"><a class="btn btn-ghost" href="contact.html">アクセス →</a></p>
   </div>

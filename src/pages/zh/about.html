@@ -9,7 +9,9 @@
 
 <nav class="subnav" aria-label="公司简介目录">
   <div class="wrap"><ul>
-    <li><a href="#greeting">致辞</a></li>
+    <li><a href="#greeting">代表致辞</a></li>
+    <li><a href="#history">公司沿革</a></li>
+    <li><a href="#ci">CI介绍</a></li>
     <li><a href="#business">业务领域</a></li>
     <li><a href="#organization">组织·营业场所</a></li>
     <li><a href="#certification">资质认证</a></li>
@@ -19,7 +21,7 @@
 <section class="section" id="greeting">
   <div class="wrap greeting">
     <div>
-      <p class="eyebrow">Greeting</p>
+      <p class="eyebrow">CEO Message</p>
       {{img:about-company|公司大楼或作业场全景|4:3}}
     </div>
     <div class="greeting-body">
@@ -28,9 +30,75 @@
       <p>DSS株式会社成立于2006年，一直从事电源（Power supply）、低温应用（Cryogenic application）及真空零部件等业务。我们深知，公司能够持续成长，离不开各位客户的大力协助。</p>
       <p>今后，DSS全体员工将竭尽全力，为客户提供更加贴心的销售服务与技术支持。</p>
       <p>在销售、技术及售后服务方面，我们不仅会在最短时间内响应客户需求，还将不断完善和优化现有体系，努力实现主动上门的服务。</p>
-      <p class="sign">DSS株式会社 代表 {{site.ceo}}</p>
+      <p class="sign">（株）DSS 代表 {{site.ceo}}</p>
+      {{img:about-greeting-building|DSS株式会社 办公楼外景|562:420}}
     </div>
   </div>
+</section>
+
+<section class="section history" id="history">
+  <div class="wrap">
+    <div class="history-head">
+      <div>
+        <p class="eyebrow">Company History</p>
+        <h2 class="sec-title">公司沿革</h2>
+        <p class="sec-lead">DSS自2006年成立以来，始终与客户共同成长。</p>
+      </div>
+      <button type="button" class="btn btn-ghost history-open" data-dialog="history-dialog">查看沿革图片</button>
+    </div>
+    <ol class="tl" data-reveal>
+      <li class="tl-item is-right is-now"><div class="tl-card"><span class="tl-year">2026</span><span class="tl-tag">现在</span><p>持续成长与创新</p></div></li>
+      <li class="tl-item is-left"><div class="tl-card"><span class="tl-year">2024.03</span><p>公司扩张，迁至军浦市</p></div></li>
+      <li class="tl-era" aria-hidden="true"><span>2006~</span></li>
+      <li class="tl-item is-right"><div class="tl-card"><span class="tl-year">2006</span><p>向韩国、中国、日本、台湾等地的主要显示器及制造企业大量供应Etcher及PCVD设备</p></div></li>
+      <li class="tl-item is-left"><div class="tl-card"><span class="tl-year">2006.03</span><p>与株式会社铃木商馆签订韩国总代理合同</p><p>与株式会社京三制作所签订维修据点（A/S Center）合同并举行开业仪式</p></div></li>
+    </ol>
+  </div>
+  <dialog class="lightbox" id="history-dialog" aria-label="DSS公司沿革图片">
+    <form method="dialog"><button class="lightbox-close" aria-label="关闭">×</button></form>
+    {{img:about-history|DSS公司沿革图片|1166:1349}}
+  </dialog>
+</section>
+
+<section class="section ci" id="ci">
+  <div class="wrap">
+    <div class="history-head">
+      <div>
+        <p class="eyebrow">Corporate Identity</p>
+        <h2 class="sec-title">CI介绍</h2>
+        <p class="sec-lead">介绍DSS标志中三个字母与三种颜色的含义。</p>
+      </div>
+      <button type="button" class="btn btn-ghost history-open" data-dialog="ci-dialog">查看CI图片</button>
+    </div>
+    <div class="ci-logo"><img src="../assets/img/logo.png" alt="DSS株式会社 标志" width="230" height="62"></div>
+    <ol class="ci-cards" data-reveal>
+      <li class="ci-card is-blue" style="--ci:#0500F3">
+        <dl>
+          <dt>首字母</dt><dd class="ci-initial">D</dd>
+          <dt>英文含义</dt><dd class="ci-word"><b>D</b>ream</dd>
+          <dt>色彩含义与象征</dt><dd class="ci-mean"><strong>信用</strong> / Cryogenics</dd>
+        </dl>
+      </li>
+      <li class="ci-card is-white" style="--ci:#FFFFFF">
+        <dl>
+          <dt>首字母</dt><dd class="ci-initial">S</dd>
+          <dt>英文含义</dt><dd class="ci-word"><b>S</b>ource</dd>
+          <dt>色彩含义与象征</dt><dd class="ci-mean"><strong>纯粹</strong> / Vacuum products</dd>
+        </dl>
+      </li>
+      <li class="ci-card is-red" style="--ci:#FC0205">
+        <dl>
+          <dt>首字母</dt><dd class="ci-initial">S</dd>
+          <dt>英文含义</dt><dd class="ci-word"><b>S</b>ystem</dd>
+          <dt>色彩含义与象征</dt><dd class="ci-mean"><strong>热情</strong> / Power supply</dd>
+        </dl>
+      </li>
+    </ol>
+  </div>
+  <dialog class="lightbox is-wide" id="ci-dialog" aria-label="DSS CI介绍图片">
+    <form method="dialog"><button class="lightbox-close" aria-label="关闭">×</button></form>
+    {{img:about-ci|DSS CI介绍图片|3:2}}
+  </dialog>
 </section>
 
 <section class="section alt" id="business">
@@ -39,10 +107,11 @@
     <h2 class="sec-title">业务领域</h2>
     <p class="sec-lead">销售、维修、现场服务。从设备导入到运行阶段，一个窗口全程对应。</p>
     <div class="biz-summary">
-      <div><h3>销售</h3><p>[销售业务概要 · 2~3行]</p><p><a href="products.html">查看产品 →</a></p></div>
-      <div><h3>维修服务</h3><p>KYOSAN RF Generator、Matching Box、T/C维修。平均4周，以定期仪器校准为基础进行维修质量管理。</p><p><a href="repair.html">维修服务 →</a></p></div>
-      <div><h3>现场服务</h3><p>[现场服务概要 · 2~3行]</p><p><a href="field-service.html">现场服务 →</a></p></div>
+      <div><h3>销售</h3><p><a href="products.html">查看产品 →</a></p></div>
+      <div><h3>维修服务</h3><p class="biz-sub">精密诊断与专业维修及质量管理</p><p>依托Kyosan专业技术，为RF Generator及Matcher提供从精密诊断、维修、性能验证到出厂检验的系统化质量管理服务。</p></div>
+      <div><h3>现场服务</h3><p class="biz-sub">快速、专业的现场技术支持</p><p>产品出现异常时，专业工程师将迅速赶赴现场，进行设备检查和原因分析。我们将通过系统化的技术支持和快速的问题解决，保障设备稳定运行。</p></div>
     </div>
+    <div class="biz-banner">{{img:about-business-applications|RF SYSTEM 主要应用领域 — 半导体·显示器制造工艺、等离子表面处理及薄膜沉积、工业用RF电源及等离子应用设备|1669:942}}</div>
   </div>
 </section>
 
@@ -51,22 +120,18 @@
     <p class="eyebrow">Organization</p>
     <h2 class="sec-title">组织架构</h2>
     <p class="sec-lead">[组织介绍 · 1~2行]</p>
-    <div class="org">
-      <div class="org-node top">总经理</div>
-      <div class="org-row">
-        <div class="org-node"><b>[部门名称 1]</b><span>[主要职责 · 1行]</span></div>
-        <div class="org-node"><b>[部门名称 2]</b><span>[主要职责 · 1行]</span></div>
-        <div class="org-node"><b>[部门名称 3]</b><span>[主要职责 · 1行]</span></div>
-        <div class="org-node"><b>[部门名称 4]</b><span>[主要职责 · 1行]</span></div>
-      </div>
+    <div class="orgx" role="group" aria-label="DSS组织架构图" data-reveal>
+      <div class="orgx-top"><span class="orgx-badge is-top">总经理</span></div>
+      <ol class="orgx-depts">
+        <li class="orgx-dept"><span class="orgx-badge">销售部</span><ul class="orgx-members"><li class="orgx-card is-lead">经理</li><li class="orgx-card">职员</li><li class="orgx-card">职员</li><li class="orgx-card">职员</li></ul></li>
+        <li class="orgx-dept is-office"><span class="orgx-badge">管理部</span><ul class="orgx-members"><li class="orgx-card">审计</li></ul></li>
+        <li class="orgx-dept"><span class="orgx-badge">技术部</span><ul class="orgx-members"><li class="orgx-card is-lead">经理</li><li class="orgx-card">职员</li><li class="orgx-card">职员</li><li class="orgx-card">职员</li></ul></li>
+      </ol>
     </div>
-    <p class="note" style="margin-top:16px">※ 部门数量与名称确定后调整。</p>
 
     <h2 class="sec-title" style="margin-top:72px">营业场所</h2>
     <div class="site-grid">
-      <div class="site-card"><h3>总部</h3><p>{{site.address}}</p><p class="note">[主要职能 · 例：销售·管理 · 1行]</p></div>
-      <div class="site-card"><h3>[场所名称 · 例：维修中心]</h3><p>[地址 · 1行]</p><p class="note">[主要职能 · 1行]</p></div>
-      <div class="site-card"><h3>[场所名称 · 如需要]</h3><p>[地址 · 1行]</p><p class="note">[主要职能 · 1行]</p></div>
+      <div class="site-card"><h3>总部及维修中心</h3><p>{{site.address}}</p></div>
     </div>
     <p style="margin-top:20px"><a class="btn btn-ghost" href="contact.html">交通指南 →</a></p>
   </div>

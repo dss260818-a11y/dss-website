@@ -1,6 +1,7 @@
 {
-  "_comment": "채용 공고. id는 상세 페이지 파일명(careers/<id>.html). status: open | closed | always(상시). 문자열 = 모든 언어 공통, {ko, zh, ja, en} = 언어별. 운영 방식은 발주처 확인 필요 - TBD #6",
-  "items": [
+  "_comment": "채용 공고. id는 상세 페이지 파일명(careers/<id>.html). status: open | closed | always(상시). 문자열 = 모든 언어 공통, {ko, zh, ja, en} = 언어별. 운영 방식은 발주처 확인 필요 - TBD #6 (2026-11-25: 진행 중인 공고 없음 — 예시 공고 틀은 _examples 에 보관. 공고를 올릴 때 items 로 옮기세요.)",
+  "items": [],
+  "_examples": [
     {
       "id": "field-engineer",
       "title": {

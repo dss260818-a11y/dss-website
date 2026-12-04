@@ -8,9 +8,9 @@
     "products": "취급제품",
     "repair": "수리 서비스",
     "field": "필드 서비스",
-    "resources": "자료실",
+    "inquiry": "온라인 문의",
     "careers": "채용",
-    "contact": "연락처"
+    "contact": "오시는 길"
   },
   "langSwitch": {
     "label": "언어 선택",
@@ -44,9 +44,9 @@
     "mapIframe": "오시는 길 지도",
     "brand": "브랜드",
     "category": "품목",
-    "brandsTitle": "취급 브랜드",
+    "brandsTitle": "파트너사",
     "productsTitle": "제품 목록",
-    "repairTarget": "수리 서비스 대상 →",
+    "repairTarget": "수리 서비스 대상",
     "resSearch": "자료명, 브랜드로 검색",
     "resHead": [
       "분류",
@@ -64,6 +64,9 @@
     "applyBody": "이력서와 자기소개서(자유 양식)를 아래 이메일로 보내 주세요. 메일 제목에 지원 공고명을 적어 주세요.",
     "applyNote": "[제출 서류·접수 후 연락 방식 안내 · 1~2줄]",
     "back": "← 목록으로",
-    "tbdTitle": "미확정 항목 · 발주처 확인 후 교체"
+    "tbdTitle": "미확정 항목 · 발주처 확인 후 교체",
+    "brandNoItems": "등록된 제품 준비 중입니다",
+    "website": "웹사이트",
+    "noJobs": "현재 진행 중인 채용 공고가 없습니다. 지원을 원하시면 아래 이메일로 서류를 보내 주세요."
   }
 }

@@ -1,53 +1,39 @@
 {
-  "_comment": "연락처·회사 기본정보. 헤더/푸터/연락처/각 페이지에 일괄 반영. 값은 문자열(모든 언어 공통) 또는 {ko, zh, ja, en} 객체. '['로 시작하는 값은 미확정 표기로 렌더링됩니다. 해외용(zh/ja/en) 전화번호는 국가번호 +82 표기 권장.",
+  "_comment": "연락처·회사 기본정보 (2026-11-25 기존 홈페이지 dss21.com 하단·오시는길 정보로 채움). 헤더/푸터/연락처/각 페이지에 일괄 반영. 값은 문자열(모든 언어 공통) 또는 {ko, zh, ja, en} 객체. '['로 시작하는 값은 미확정 표기로 렌더링됩니다. inquiryAction/inquiryAjax = 온라인 문의 양식이 보내는 곳(FormSubmit). 받는 메일을 바꾸려면 두 주소 끝의 이메일을 함께 바꾸고, 처음 한 번 그 메일함에 오는 활성화(Activate) 메일을 눌러야 합니다.",
   "ceo": {
     "ko": "허석우",
-    "zh": "许祏雨",
-    "ja": "許祏雨",
-    "en": "Heo Seok-woo"
+    "zh": "许硕祐",
+    "ja": "許碩祐",
+    "en": "S.W. HUR"
   },
-  "bizNo": "[000-00-00000]",
+  "bizNo": "124-86-43615",
   "address": {
-    "ko": "[본사 주소 · 1줄]",
-    "zh": "[总部地址 · 1行]",
-    "ja": "[本社所在地 · 1行]",
-    "en": "[Head office address in English · 1 line]"
+    "ko": "(15807) 경기도 군포시 엘에스로166번길 16-10 (금정동) 정진빌딩 3층",
+    "zh": "韩国 京畿道 军浦市 LS路166号街 16-10（衿井洞）Jeongjin大楼3层（邮编 15807）",
+    "ja": "〒15807 韓国 京畿道 軍浦市 LS路166番キル 16-10（衿井洞）ジョンジンビル3階",
+    "en": "3F, Jeongjin Bldg., 16-10 LS-ro 166beon-gil, Gunpo-si, Gyeonggi-do 15807, Korea"
   },
   "tel": {
-    "ko": "[대표 전화번호]",
-    "zh": "[电话号码 · 含国际区号 +82]",
-    "ja": "[代表電話番号 · 国番号 +82 併記]",
-    "en": "[Phone number · with country code +82]"
+    "ko": "031-273-7541",
+    "zh": "+82-31-273-7541",
+    "ja": "+82-31-273-7541",
+    "en": "+82-31-273-7541"
   },
   "fax": {
-    "ko": "[팩스번호 · 없으면 삭제]",
-    "zh": "[传真号码 · 没有则删除]",
-    "ja": "[FAX番号 · ない場合は削除]",
-    "en": "[Fax number · delete if none]"
+    "ko": "031-273-7567",
+    "zh": "+82-31-273-7567",
+    "ja": "+82-31-273-7567",
+    "en": "+82-31-273-7567"
   },
-  "email": {
-    "ko": "[대표 이메일]",
-    "zh": "[邮箱地址]",
-    "ja": "[メールアドレス]",
-    "en": "[Email address]"
-  },
-  "repairEmail": {
-    "ko": "[수리 문의 이메일 · 대표 이메일과 같으면 삭제]",
-    "zh": "[维修咨询邮箱 · 与公司邮箱相同则删除]",
-    "ja": "[修理窓口メール · 代表メールと同じ場合は削除]",
-    "en": "[Repair enquiry email · delete if same as the main address]"
-  },
-  "recruitEmail": {
-    "ko": "[채용 지원 이메일]",
-    "zh": "[招聘邮箱]",
-    "ja": "[採用応募メール]",
-    "en": "[Recruitment email]"
-  },
+  "email": "dss21@dss21.com",
+  "recruitEmail": "dss21@dss21.com",
   "hours": {
-    "ko": "[업무 시간 · 예: 평일 09:00–18:00 형식]",
-    "zh": "[工作时间 · 例：工作日 09:00–18:00（韩国时间）]",
-    "ja": "[営業時間 · 例：平日 09:00–18:00（韓国時間）]",
-    "en": "[Business hours · e.g. Mon-Fri 09:00-18:00 KST]"
+    "ko": "평일 09:00–18:00",
+    "zh": "工作日 09:00–18:00（韩国时间）",
+    "ja": "平日 09:00–18:00（韓国時間）",
+    "en": "Mon–Fri 09:00–18:00 KST"
   },
-  "mapEmbedUrl": ""
+  "mapEmbedUrl": "https://maps.google.com/maps?q=%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B5%B0%ED%8F%AC%EC%8B%9C%20%EC%97%98%EC%97%90%EC%8A%A4%EB%A1%9C166%EB%B2%88%EA%B8%B8%2016-10&z=15&output=embed",
+  "inquiryAction": "https://formsubmit.co/dss21@dss21.com",
+  "inquiryAjax": "https://formsubmit.co/ajax/dss21@dss21.com"
 }

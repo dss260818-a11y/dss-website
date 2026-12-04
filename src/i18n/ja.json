@@ -8,9 +8,9 @@
     "products": "取扱製品",
     "repair": "修理サービス",
     "field": "フィールドサービス",
-    "resources": "資料ダウンロード",
+    "inquiry": "お問い合わせ",
     "careers": "採用情報",
-    "contact": "連絡先"
+    "contact": "アクセス"
   },
   "langSwitch": {
     "label": "言語選択",
@@ -44,9 +44,9 @@
     "mapIframe": "アクセスマップ",
     "brand": "ブランド",
     "category": "品目",
-    "brandsTitle": "取扱ブランド",
+    "brandsTitle": "パートナー",
     "productsTitle": "製品一覧",
-    "repairTarget": "修理サービス対象 →",
+    "repairTarget": "修理サービス対象",
     "resSearch": "資料名・ブランドで検索",
     "resHead": [
       "分類",
@@ -64,6 +64,9 @@
     "applyBody": "履歴書・職務経歴書（書式自由）を下記メールアドレスまでお送りください。件名に応募職種をご記入ください。",
     "applyNote": "[提出書類・選考連絡方法の案内 · 1~2行]",
     "back": "← 一覧へ戻る",
-    "tbdTitle": "未確定項目 · 確認後に差し替え"
+    "tbdTitle": "未確定項目 · 確認後に差し替え",
+    "brandNoItems": "掲載製品は準備中です",
+    "website": "ウェブサイト",
+    "noJobs": "現在募集中の職種はありません。ご応募を希望される方は、下記メールアドレスに書類をお送りください。"
   }
 }

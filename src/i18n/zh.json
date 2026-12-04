@@ -8,9 +8,9 @@
     "products": "产品",
     "repair": "维修服务",
     "field": "现场服务",
-    "resources": "资料下载",
+    "inquiry": "在线咨询",
     "careers": "招聘",
-    "contact": "联系我们"
+    "contact": "交通指南"
   },
   "langSwitch": {
     "label": "选择语言",
@@ -44,9 +44,9 @@
     "mapIframe": "交通地图",
     "brand": "品牌",
     "category": "品类",
-    "brandsTitle": "代理品牌",
+    "brandsTitle": "合作伙伴",
     "productsTitle": "产品列表",
-    "repairTarget": "可提供维修服务 →",
+    "repairTarget": "可提供维修服务",
     "resSearch": "按资料名称、品牌搜索",
     "resHead": [
       "分类",
@@ -64,6 +64,9 @@
     "applyBody": "请将简历和自我介绍（格式不限）发送至以下邮箱，并在邮件标题中注明应聘职位。",
     "applyNote": "[提交材料及后续联系方式说明 · 1~2行]",
     "back": "← 返回列表",
-    "tbdTitle": "待确认项目 · 确认后替换"
+    "tbdTitle": "待确认项目 · 确认后替换",
+    "brandNoItems": "产品信息准备中",
+    "website": "官网",
+    "noJobs": "目前没有正在进行的招聘。如有意应聘，请将材料发送至下方邮箱。"
   }
 }

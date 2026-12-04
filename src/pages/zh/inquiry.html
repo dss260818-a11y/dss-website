@@ -1,0 +1,48 @@
+<!-- title: 在线咨询 | DSS | desc: 请在线留下产品、维修、报价咨询，负责人将通过邮件回复。 -->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Online Inquiry</p>
+    <h1>在线咨询</h1>
+    <p class="lead">如有任何疑问，欢迎随时咨询！提交下方表格后将直接发送给负责人，我们会通过邮件或电话回复。</p>
+  </div>
+</section>
+
+<section class="section" id="inquiry">
+  <div class="wrap inquiry-wrap">
+    <form class="inquiry-form" data-inquiry action="{{site.inquiryAction}}" method="POST" data-endpoint="{{site.inquiryAjax}}"
+      data-msg-sending="正在发送…" data-msg-ok="咨询已提交。负责人确认后将与您联系。" data-msg-fail="发送失败。请稍后重试，或通过 {{site.email}} / {{site.tel}} 与我们联系。">
+      <input type="hidden" name="_subject" value="[DSS 홈페이지] 온라인 문의">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="페이지언어" value="중국어">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="ff-grid">
+        <label class="ff"><span class="ff-label">公司名称</span><input type="text" name="회사명" autocomplete="organization"></label>
+        <label class="ff"><span class="ff-label">联系人姓名 <b aria-hidden="true">*</b></span><input type="text" name="담당자" required autocomplete="name"></label>
+        <label class="ff"><span class="ff-label">邮箱 <b aria-hidden="true">*</b></span><input type="email" name="email" required autocomplete="email"></label>
+        <label class="ff"><span class="ff-label">联系电话</span><input type="tel" name="연락처" autocomplete="tel"></label>
+        <label class="ff"><span class="ff-label">咨询类型 <b aria-hidden="true">*</b></span><select name="문의유형" required><option value="">请选择</option><option value="제품 문의">产品咨询</option><option value="수리 문의">维修咨询</option><option value="견적 요청">报价请求</option><option value="기타">其他</option></select></label>
+        <label class="ff"><span class="ff-label">产品·型号</span><input type="text" name="제품·모델"></label>
+        <label class="ff ff-wide"><span class="ff-label">咨询内容 <b aria-hidden="true">*</b></span><textarea name="문의내용" rows="7" required placeholder="请填写设备型号、序列号、故障现象等，以便我们更快为您解答。"></textarea></label>
+      </div>
+      <fieldset class="consent">
+        <legend>个人信息收集·使用同意（必选）</legend>
+        <p>收集项目：公司名称、姓名、邮箱、联系电话 · 使用目的：确认并回复咨询 · 保存期限：[保存期限 · 例：咨询处理后1年]</p>
+        <label class="check"><input type="checkbox" name="개인정보동의" value="동의" required> 同意以上内容。</label>
+      </fieldset>
+      <div class="form-foot">
+        <p class="note">* 为必填项。</p>
+        <button type="submit" class="btn">提交咨询</button>
+      </div>
+      <p class="form-status" role="status" aria-live="polite" hidden></p>
+    </form>
+    <aside class="inquiry-side">
+      <h2>电话·邮件咨询</h2>
+      <dl>
+        <div><dt>电话</dt><dd>{{site.tel}}</dd></div>
+        <div><dt>邮箱</dt><dd>{{site.email}}</dd></div>
+        <div><dt>咨询时间</dt><dd>{{site.hours}}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>

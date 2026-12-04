@@ -9,7 +9,9 @@
 
 <nav class="subnav" aria-label="About contents">
   <div class="wrap"><ul>
-    <li><a href="#greeting">Greeting</a></li>
+    <li><a href="#greeting">CEO's Message</a></li>
+    <li><a href="#history">History</a></li>
+    <li><a href="#ci">CI</a></li>
     <li><a href="#business">Business Areas</a></li>
     <li><a href="#organization">Organization & Sites</a></li>
     <li><a href="#certification">Certifications</a></li>
@@ -19,7 +21,7 @@
 <section class="section" id="greeting">
   <div class="wrap greeting">
     <div>
-      <p class="eyebrow">Greeting</p>
+      <p class="eyebrow">CEO Message</p>
       {{img:about-company|Office building or workshop exterior|4:3}}
     </div>
     <div class="greeting-body">
@@ -28,9 +30,75 @@
       <p>Founded in 2006, DSS Co., Ltd. has built its business around power supplies, cryogenic applications and vacuum components. We are keenly aware that our continued growth has rested on the cooperation of our customers.</p>
       <p>Everyone at DSS Co., Ltd. will now do their utmost to provide sales and technical support that is closer to our customers.</p>
       <p>In sales, engineering and after-sales service alike, we will respond to customer requests in the shortest possible time and keep improving our current system so that we can come to you — optimizing it every step of the way.</p>
-      <p class="sign">{{site.ceo}}, CEO, DSS Co., Ltd.</p>
+      <p class="sign">DSS CO., LTD. PRESIDENT {{site.ceo}}</p>
+      {{img:about-greeting-building|DSS Co., Ltd. building|562:420}}
     </div>
   </div>
+</section>
+
+<section class="section history" id="history">
+  <div class="wrap">
+    <div class="history-head">
+      <div>
+        <p class="eyebrow">Company History</p>
+        <h2 class="sec-title">Company History</h2>
+        <p class="sec-lead">DSS has grown together with its customers since 2006.</p>
+      </div>
+      <button type="button" class="btn btn-ghost history-open" data-dialog="history-dialog">View as image</button>
+    </div>
+    <ol class="tl" data-reveal>
+      <li class="tl-item is-right is-now"><div class="tl-card"><span class="tl-year">2026</span><span class="tl-tag">Now</span><p>Continued growth and innovation</p></div></li>
+      <li class="tl-item is-left"><div class="tl-card"><span class="tl-year">2024.03</span><p>Expanded and moved to Gunpo-si</p></div></li>
+      <li class="tl-era" aria-hidden="true"><span>2006~</span></li>
+      <li class="tl-item is-right"><div class="tl-card"><span class="tl-year">2006</span><p>Supplied Etcher and PCVD equipment in volume to major display makers and manufacturers in Korea, China, Japan, Taiwan and beyond</p></div></li>
+      <li class="tl-item is-left"><div class="tl-card"><span class="tl-year">2006.03</span><p>Exclusive Korean distributorship agreement with Suzuki Shokan</p><p>Signed as the Kyosan repair base (A/S Center) and held the opening ceremony</p></div></li>
+    </ol>
+  </div>
+  <dialog class="lightbox" id="history-dialog" aria-label="DSS company history image">
+    <form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form>
+    {{img:about-history|DSS company history image|1166:1349}}
+  </dialog>
+</section>
+
+<section class="section ci" id="ci">
+  <div class="wrap">
+    <div class="history-head">
+      <div>
+        <p class="eyebrow">Corporate Identity</p>
+        <h2 class="sec-title">Corporate Identity</h2>
+        <p class="sec-lead">The three letters and three colors of the DSS logo, and what they stand for.</p>
+      </div>
+      <button type="button" class="btn btn-ghost history-open" data-dialog="ci-dialog">View as image</button>
+    </div>
+    <div class="ci-logo"><img src="../assets/img/logo.png" alt="DSS Co., Ltd. logo" width="230" height="62"></div>
+    <ol class="ci-cards" data-reveal>
+      <li class="ci-card is-blue" style="--ci:#0500F3">
+        <dl>
+          <dt>Initial</dt><dd class="ci-initial">D</dd>
+          <dt>In English</dt><dd class="ci-word"><b>D</b>ream</dd>
+          <dt>Meaning & symbol</dt><dd class="ci-mean"><strong>Trust</strong> / Cryogenics</dd>
+        </dl>
+      </li>
+      <li class="ci-card is-white" style="--ci:#FFFFFF">
+        <dl>
+          <dt>Initial</dt><dd class="ci-initial">S</dd>
+          <dt>In English</dt><dd class="ci-word"><b>S</b>ource</dd>
+          <dt>Meaning & symbol</dt><dd class="ci-mean"><strong>Purity</strong> / Vacuum products</dd>
+        </dl>
+      </li>
+      <li class="ci-card is-red" style="--ci:#FC0205">
+        <dl>
+          <dt>Initial</dt><dd class="ci-initial">S</dd>
+          <dt>In English</dt><dd class="ci-word"><b>S</b>ystem</dd>
+          <dt>Meaning & symbol</dt><dd class="ci-mean"><strong>Passion</strong> / Power supply</dd>
+        </dl>
+      </li>
+    </ol>
+  </div>
+  <dialog class="lightbox is-wide" id="ci-dialog" aria-label="DSS corporate identity image">
+    <form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form>
+    {{img:about-ci|DSS corporate identity image|3:2}}
+  </dialog>
 </section>
 
 <section class="section alt" id="business">
@@ -39,10 +107,11 @@
     <h2 class="sec-title">Business Areas</h2>
     <p class="sec-lead">Sales, repair and field service. One point of contact from the moment equipment arrives through its working life.</p>
     <div class="biz-summary">
-      <div><h3>Sales</h3><p>[Sales business summary · 2-3 lines]</p><p><a href="products.html">Products →</a></p></div>
-      <div><h3>Repair Service</h3><p>Repair of KYOSAN RF Generators, Matching Boxes and T/C units. Four weeks on average, with repair quality managed on regularly calibrated instruments.</p><p><a href="repair.html">Repair Service →</a></p></div>
-      <div><h3>Field Service</h3><p>[Field service summary · 2-3 lines]</p><p><a href="field-service.html">Field Service →</a></p></div>
+      <div><h3>Sales</h3><p><a href="products.html">Products →</a></p></div>
+      <div><h3>Repair Service</h3><p class="biz-sub">Precise diagnosis, expert repair and quality control</p><p>Built on Kyosan expertise, we provide systematic quality-managed service for RF Generators and Matchers, from precise diagnosis and repair to performance verification and pre-shipment inspection.</p></div>
+      <div><h3>Field Service</h3><p class="biz-sub">Fast, expert on-site technical support</p><p>When a problem occurs with a product, our expert engineers quickly visit the site to inspect the equipment and analyze the cause. With systematic technical support and fast problem solving, we help keep your equipment running reliably.</p></div>
     </div>
+    <div class="biz-banner">{{img:about-business-applications|RF SYSTEM applications — semiconductor and display manufacturing, plasma surface treatment and thin-film deposition, industrial RF power and plasma equipment|1669:942}}</div>
   </div>
 </section>
 
@@ -51,22 +120,18 @@
     <p class="eyebrow">Organization</p>
     <h2 class="sec-title">Organization</h2>
     <p class="sec-lead">[Organization introduction · 1-2 lines]</p>
-    <div class="org">
-      <div class="org-node top">CEO</div>
-      <div class="org-row">
-        <div class="org-node"><b>[Department 1]</b><span>[Responsibilities · 1 line]</span></div>
-        <div class="org-node"><b>[Department 2]</b><span>[Responsibilities · 1 line]</span></div>
-        <div class="org-node"><b>[Department 3]</b><span>[Responsibilities · 1 line]</span></div>
-        <div class="org-node"><b>[Department 4]</b><span>[Responsibilities · 1 line]</span></div>
-      </div>
+    <div class="orgx" role="group" aria-label="DSS organization chart" data-reveal>
+      <div class="orgx-top"><span class="orgx-badge is-top">President</span></div>
+      <ol class="orgx-depts">
+        <li class="orgx-dept"><span class="orgx-badge">Sales Department</span><ul class="orgx-members"><li class="orgx-card is-lead">Manager</li><li class="orgx-card">Staff</li><li class="orgx-card">Staff</li><li class="orgx-card">Staff</li></ul></li>
+        <li class="orgx-dept is-office"><span class="orgx-badge">Office Management</span><ul class="orgx-members"><li class="orgx-card">Audit</li></ul></li>
+        <li class="orgx-dept"><span class="orgx-badge">Technical Department</span><ul class="orgx-members"><li class="orgx-card is-lead">Manager</li><li class="orgx-card">Staff</li><li class="orgx-card">Staff</li><li class="orgx-card">Staff</li></ul></li>
+      </ol>
     </div>
-    <p class="note" style="margin-top:16px">※ The number and names of departments will be adjusted once confirmed.</p>
 
     <h2 class="sec-title" style="margin-top:72px">Our Sites</h2>
     <div class="site-grid">
-      <div class="site-card"><h3>Head Office</h3><p>{{site.address}}</p><p class="note">[Main function · e.g. sales and administration · 1 line]</p></div>
-      <div class="site-card"><h3>[Site name · e.g. Repair Center]</h3><p>[Address · 1 line]</p><p class="note">[Main function · 1 line]</p></div>
-      <div class="site-card"><h3>[Site name · if needed]</h3><p>[Address · 1 line]</p><p class="note">[Main function · 1 line]</p></div>
+      <div class="site-card"><h3>Head Office &amp; Repair Center</h3><p>{{site.address}}</p></div>
     </div>
     <p style="margin-top:20px"><a class="btn btn-ghost" href="contact.html">Directions →</a></p>
   </div>
