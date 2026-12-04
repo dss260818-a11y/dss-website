@@ -1,0 +1,17 @@
+# Render 배포 설정 (Blueprint) — 정적 사이트, 무료 플랜
+# Render 대시보드 → New → Blueprint → 이 저장소 선택 → Apply 로 자동 생성된다.
+# main 브랜치에 push 하면 자동으로 다시 빌드·배포된다.
+services:
+  - type: web
+    name: dss-website
+    runtime: static
+    buildCommand: node build.mjs
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
