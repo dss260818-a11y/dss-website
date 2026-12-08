@@ -34,6 +34,17 @@
     "en": "Mon–Fri 09:00–18:00 KST"
   },
   "mapEmbedUrl": "https://maps.google.com/maps?q=%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B5%B0%ED%8F%AC%EC%8B%9C%20%EC%97%98%EC%97%90%EC%8A%A4%EB%A1%9C166%EB%B2%88%EA%B8%B8%2016-10&z=15&output=embed",
+  "mapStation": {
+    "_comment": "지도 위 금정역 꼬리표(구글 지도 글자는 못 바꿔서 덧붙임). dx/dy = 지도 가운데(회사)에서 역까지 화면 px, z=15 기준 — OSM 좌표 회사 37.37549,126.94590 / 금정역 37.37231,126.94340 으로 계산(2026-12-08). 지도 z 값을 바꾸면 다시 계산해야 함.",
+    "label": {
+      "ko": "금정역",
+      "zh": "衿井站",
+      "ja": "衿井駅",
+      "en": "Geumjeong Stn."
+    },
+    "dx": -58,
+    "dy": 99
+  },
   "inquiryAction": "https://formsubmit.co/dss21@dss21.com",
   "inquiryAjax": "https://formsubmit.co/ajax/dss21@dss21.com"
 }

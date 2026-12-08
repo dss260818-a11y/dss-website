@@ -16,6 +16,19 @@
 
   // 목록 필터: [data-filter-root] 의 chip(data-filter-<group>) + 선택적 검색창(data-search)
   // 항목은 [data-list] 의 자식 중 data-<group> 속성을 가진 요소
+  // 제품명 한 줄 맞춤(products.json oneLine): 칸 폭에 들어갈 때까지 17px 에서 0.5px 씩 줄임. CSS 의 어림값은 스크립트가 꺼졌을 때용
+  function fitOneLine() {
+    document.querySelectorAll('.pc-name.is-one-line').forEach(function (el) {
+      if (!el.clientWidth) return;
+      var fs = 17;
+      el.style.fontSize = fs + 'px';
+      while (el.scrollWidth > el.clientWidth && fs > 10) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+    });
+  }
+  fitOneLine();
+  window.addEventListener('resize', fitOneLine);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOneLine);
+
   document.querySelectorAll('[data-filter-root]').forEach(function (root) {
     var scope = root.parentElement;
     var list = scope.querySelector('[data-list]');
@@ -46,6 +59,9 @@
         if (ok) shown++;
       });
       if (empty) empty.hidden = shown > 0;
+      fitOneLine();
+      // 품목 칩별 안내문 (products.json categories[].note): 그 품목을 골랐을 때만 표시
+      scope.querySelectorAll("[data-cat-note]").forEach(function (n) { n.hidden = !(shown > 0 && (state.cat || (state.bc || "").split("|")[1]) === n.getAttribute("data-cat-note")); });
     }
   });
 

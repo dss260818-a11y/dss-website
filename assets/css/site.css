@@ -307,7 +307,7 @@ ul[class], ol[class], .gnb ul, .subnav ul { list-style: none; padding: 0; margin
 .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .filters-inline { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
 .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.filter-label { font-size: 13px; font-weight: 700; color: var(--char-400); width: 56px; }
+.filter-label { font-size: 13px; font-weight: 700; color: var(--char-400); width: auto; min-width: 56px; white-space: nowrap; margin-right: 6px; }
 .chip { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--char-600); cursor: pointer; }
 .chip:hover { border-color: var(--navy-700); color: var(--navy-900); }
 .chip[aria-pressed="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
@@ -540,7 +540,7 @@ html.calm .hero .tbd, html.calm .dark .tbd, html.calm .site-footer .tbd, html.ca
 .sky-note { margin-top: 14px; font-weight: 600; color: var(--navy-800); }
 .scope-note { margin-top: 16px; font-weight: 600; color: var(--navy-800); }
 .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-.brand-row-logo { display: block; height: 40px; width: auto; margin-bottom: 10px; }
+.brand-row-logo { display: block; height: 30px; width: auto; max-width: 200px; object-fit: contain; object-position: left center; margin-bottom: 8px; }
 .brand-row-link { margin-top: 6px; }
 .brand-row-link a { font-size: 13px; color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .brand-row-link a:hover { text-decoration: underline; }
@@ -853,3 +853,22 @@ html.calm .hero .tbd, html.calm .dark .tbd, html.calm .site-footer .tbd, html.ca
 .line-brand { display: inline-block; font-size: 14px; font-weight: 800; letter-spacing: .04em; color: var(--accent-ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; margin-bottom: 16px; }
 .line-card[hidden] { display: none; }
 #lines { scroll-margin-top: 90px; }
+
+/* 제품 목록: 품목 칩을 눌렀을 때 카드 아래 안내문 (2026-12-08) */
+.cat-note { margin: 0 0 24px; padding: 18px 22px; border-left: 4px solid var(--accent, #f2a33a); background: #f3f8fc; border-radius: 0 10px 10px 0; font-size: 17px; font-weight: 600; line-height: 1.6; color: #0c2a44; }
+.cat-note[hidden] { display: none; }
+@media (max-width: 640px) { .cat-note { font-size: 15px; padding: 14px 16px; } }
+
+/* 제품 목록 "브랜드 · 품목" 칩: 브랜드명 위, 품목명 아래 (2026-12-08) */
+.chip-bc { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 16px; border-radius: 14px; line-height: 1.25; }
+.chip-bc .chip-brand { font-weight: 700; }
+.chip-bc .chip-cat { font-size: 12px; font-weight: 500; opacity: .75; }
+
+/* 제품명 한 줄 고정(products.json oneLine): 카드 폭에 맞춰 글자 크기 축소, 최대 17px (2026-12-08) */
+.pc-body { container-type: inline-size; }
+.pc-name.is-one-line { white-space: nowrap; overflow: hidden; font-size: min(17px, calc(100cqi / var(--fit))); }
+
+/* 오시는 길 지도: 금정역 꼬리표 (site.json mapStation, 2026-12-08). 지도를 끌거나 확대하면 제자리에 남음 */
+.map-wrap { position: relative; }
+.map-station { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 6px; border-radius: 999px; background: #0052a4; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.35); pointer-events: none; }
+.map-station svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }

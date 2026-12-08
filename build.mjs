@@ -102,7 +102,7 @@ function imgSlot(slot, label, ratio, base) {
 function renderBrands(t, base, lang) {
   // 로고에 마우스를 올리거나(포커스·탭) 하면 해당 브랜드 제품(items 의 brand)이 팝업으로 뜸
   const href = `${base}${lang}/products.html`;
-  const logos = products.brands.map(b => {
+  const logos = products.brands.filter(b => !b.own).map(b => { // own = 자사 브랜드(DSS): 파트너사 띠에서 제외
     const file = ['png', 'svg', 'jpg', 'webp'].map(e => `img/brand-${b.id}.${e}`).find(hasAsset);
     const name = L(b.name, lang);
     const mark = file ? `<img src="${base}assets/${file}" alt="${esc(name)}">` : `<span class="brand-word">${esc(name)}</span>`;
@@ -131,14 +131,18 @@ const CAT_ICON = {
   default: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l16 9v18l-16 9-16-9V15z"/><path d="M8 15l16 9 16-9M24 24v18"/></svg>',
 };
 
+// 글자 폭 어림(em): 한글·한자·가나·전각 1, 대문자 0.68, 그 밖의 반각 0.55 — oneLine 제품명의 글자 크기 맞춤용
+const emWidth = str => [...str].reduce((w, ch) => w + (/[ᄀ-ᇿ　-鿿가-힯＀-￯]/.test(ch) ? 1 : /[A-Z]/.test(ch) ? 0.68 : 0.55), 0) * 1.04;
+
 function renderProducts(t, base, lang) {
   const brandName = Object.fromEntries(products.brands.map(b => [b.id, L(b.name, lang)]));
   const catName = Object.fromEntries(products.categories.map(c => [c.id, L(c.name, lang)]));
   const chip = (group, id, name, on) => `<button type="button" class="chip" data-filter-${group}="${esc(id)}" aria-pressed="${on}">${esc(name)}</button>`;
-  const itemBrands = products.brands.filter(b => products.items.some(p => p.brand === b.id));
+  // 필터는 한 줄 "브랜드 · 품목": 제품에 있는 브랜드+품목 조합마다 칩 하나, 칩 안에 브랜드명(위)·품목명(아래) 두 줄 (2026-12-08)
+  const bcKey = p => `${p.brand || ""}|${p.category}`;
+  const combos = [...new Map(products.items.map(p => [bcKey(p), p])).values()];
   const filters = `<div class="filters" data-filter-root>
-    ${itemBrands.length ? `<div class="filter-row"><span class="filter-label">${esc(t.ui.brand)}</span>${chip('brand', 'all', t.common.all, true)}${itemBrands.map(b => chip('brand', b.id, brandName[b.id], false)).join('')}</div>` : ''}
-    ${products.categories.length > 1 ? `<div class="filter-row"><span class="filter-label">${esc(t.ui.category)}</span>${chip('cat', 'all', t.common.all, true)}${products.categories.map(c => chip('cat', c.id, catName[c.id], false)).join('')}</div>` : ''}
+    <div class="filter-row"><span class="filter-label">${esc(t.ui.brandCategory)}</span>${chip("bc", "all", t.common.all, true)}${combos.map(p => `<button type="button" class="chip chip-bc" data-filter-bc="${esc(bcKey(p))}" aria-pressed="false">${p.brand ? `<span class="chip-brand">${esc(brandName[p.brand])}</span>` : ""}<span class="chip-cat">${esc(catName[p.category])}</span></button>`).join("")}</div>
   </div>`;
   const cards = products.items.map(p => {
     const ok = hasAsset(p.image);
@@ -146,23 +150,24 @@ function renderProducts(t, base, lang) {
     const media = ok
       ? `<div class="pc-media"><img src="${base}assets/${esc(p.image)}" alt="${esc(name)}" loading="lazy"></div>`
       : `<div class="pc-media pc-noimg" aria-hidden="true"><span class="pc-noimg-icon">${CAT_ICON[p.category] || CAT_ICON.default}</span><span class="pc-noimg-cat">${esc(catName[p.category])}</span>${p.brand ? `<span class="pc-noimg-brand">${esc(brandName[p.brand])}</span>` : ''}</div>`;
-    return `<article class="product-card${ok ? '' : ' is-noimg'}" data-brand="${esc(p.brand || '')}" data-cat="${esc(p.category)}">
+    return `<article class="product-card${ok ? '' : ' is-noimg'}" data-bc="${esc(bcKey(p))}" data-brand="${esc(p.brand || '')}" data-cat="${esc(p.category)}">
       ${media}
       <div class="pc-body">
         <p class="pc-meta">${p.brand ? esc(brandName[p.brand]) + ' · ' : ''}${esc(catName[p.category])}</p>
-        <h3 class="pc-name">${esc(name)}</h3>
+        <h3 class="pc-name${p.oneLine ? ' is-one-line' : ''}"${p.oneLine ? ` style="--fit:${emWidth(name).toFixed(2)}"` : ''}>${esc(name)}</h3>
         ${L(p.spec, lang) ? `<p class="pc-spec">${esc(L(p.spec, lang))}</p>` : ''}
         ${p.repair ? `<span class="pc-tag">${esc(t.ui.repairTarget)}</span>` : ''}
       </div>
     </article>`;
   }).join('');
-  const brandIntro = products.brands.map(b =>
+  const brandIntro = products.brands.filter(b => !b.own).map(b =>
     `<div class="brand-row">${['png', 'svg', 'jpg', 'webp'].map(e => `img/brand-${b.id}.${e}`).filter(hasAsset).slice(0, 1).map(f => `<img class="brand-row-logo" src="${base}assets/${f}" alt="">`).join('')}<h3>${esc(brandName[b.id])}</h3><p>${esc(L(b.desc, lang))}</p>${b.url ? `<p class="brand-row-link"><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(t.ui.website)} ↗</a></p>` : ''}</div>`).join('');
   return `<section class="section"><div class="wrap">
     <h2 class="sec-title">${esc(t.ui.brandsTitle)}</h2>
     <div class="brand-list">${brandIntro}</div>
     <h2 class="sec-title">${esc(t.ui.productsTitle)}</h2>
-    ${itemBrands.length || products.categories.length > 1 ? filters : ''}
+    ${combos.length > 1 ? filters : ''}
+    ${products.categories.filter(c => c.note).map(c => `<p class="cat-note" data-cat-note="${esc(c.id)}" hidden>${esc(L(c.note, lang))}</p>`).join("")}
     <div class="product-grid" data-list>${cards}</div>
     <p class="empty" data-empty hidden>${esc(t.common.noResult)}</p>
   </div></section>`;
@@ -174,7 +179,7 @@ function renderProductLines(t, base, lang) {
   // 다른 브랜드 제품 카드도 hidden 으로 함께 넣어 두고, 위 파트너사 로고를 클릭하면 그 브랜드 제품으로 바뀜 (site.js)
   if (products.homeBrands?.length) {
     const order = products.brands.map(b => b.id);
-    const branded = products.items.filter(p => p.brand).sort((a, b) => order.indexOf(a.brand) - order.indexOf(b.brand));
+    const branded = products.items.filter(p => p.brand && !products.brands.find(b => b.id === p.brand)?.own).sort((a, b) => order.indexOf(a.brand) - order.indexOf(b.brand));
     const first = products.brands.find(b => b.id === products.homeBrands[0]);
     return `<p class="line-brand" data-line-brand>${esc(L(first?.name, lang))}</p>
     <div class="line-grid" data-line-grid>${branded.map(p => `<a class="line-card" href="products.html" data-brand="${esc(p.brand)}"${products.homeBrands.includes(p.brand) ? "" : " hidden"}>
@@ -305,7 +310,7 @@ function expand(body, t, base, lang) {
     .replace(/\{\{careers\}\}/g, () => renderCareerList(t, lang))
     .replace(/\{\{site\.(\w+)\}\}/g, (m, k) => esc(L(site[k], lang)))
     .replace(/\{\{mapEmbed\}\}/g, () => site.mapEmbedUrl
-      ? `<iframe class="map-frame" src="${esc(L(site.mapEmbedUrl, lang))}" title="${esc(t.ui.mapIframe)}" loading="lazy"></iframe>`
+      ? `<div class="map-wrap"><iframe class="map-frame" src="${esc(L(site.mapEmbedUrl, lang))}" title="${esc(t.ui.mapIframe)}" loading="lazy"></iframe>${site.mapStation ? `<span class="map-station" style="left:calc(50% + ${site.mapStation.dx}px);top:calc(50% + ${site.mapStation.dy}px)" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="1.5" width="10" height="10" rx="2.5"/><path d="M5.5 14.5l1.5-3M10.5 14.5l-1.5-3M5 7.5h6"/></svg>${esc(L(site.mapStation.label, lang))}</span>` : ""}</div>`
       : `<div class="map-frame photo-slot"><figcaption><strong>${esc(t.ui.mapTitle)}</strong><span>${esc(t.ui.mapHelp)}</span></figcaption></div>`));
 }
 

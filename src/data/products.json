@@ -1,5 +1,5 @@
 {
-  "_comment": "취급제품 목록 (2026-11-25 기존 홈페이지 dss21.com 의 제품소개·PARTNERS 내용을 옮김). brands = 파트너사(로고: assets/img/brand-<id>.png). categories = RF/DC Power supply · Vacuum · Cryogenic (2026-11-25 Cryogenic·Vacuum 삭제 → 2026-12-01 스즈키쇼칸 제품 등록하며 다시 추가 → 2026-12-02 게이트 밸브 삭제로 Vacuum 다시 삭제). items 의 brand = 파트너사 id (2026-12-01 기존 3개 품목은 모두 kyosan 으로 지정; 홈 파트너사 로고에 마우스를 올리면 해당 브랜드 제품이 뜸, 제품 목록에 브랜드 필터도 자동 생성). image 는 assets/ 기준 경로, null 이면 품목명 타일. 문자열 = 모든 언어 공통, {ko, zh, ja, en} = 언어별. homeBrands = 홈 \"취급 제품\" 칸에 보일 브랜드 id 목록(비우거나 지우면 전체 분류별 카드).",
+  "_comment": "취급제품 목록 (2026-11-25 기존 홈페이지 dss21.com 의 제품소개·PARTNERS 내용을 옮김). brands = 파트너사(로고: assets/img/brand-<id>.png). categories = RF/DC Power supply · Vacuum · Cryogenic (2026-11-25 Cryogenic·Vacuum 삭제 → 2026-12-01 스즈키쇼칸 제품 등록하며 다시 추가 → 2026-12-02 게이트 밸브 삭제로 Vacuum 다시 삭제). items 의 brand = 파트너사 id (2026-12-01 기존 3개 품목은 모두 kyosan 으로 지정; 홈 파트너사 로고에 마우스를 올리면 해당 브랜드 제품이 뜸, 제품 목록에 브랜드 필터도 자동 생성). image 는 assets/ 기준 경로, null 이면 품목명 타일. 문자열 = 모든 언어 공통, {ko, zh, ja, en} = 언어별. homeBrands = 홈 \"취급 제품\" 칸에 보일 브랜드 id 목록(비우거나 지우면 전체 분류별 카드). (2026-12-08 자사 브랜드 DSS(own:true → 파트너사 소개·홈 로고 띠에서는 빠지고 제품 목록 브랜드 필터에만 표시)와 품목 \"부속품 및 케이블\"(accessories) 추가.) categories 의 note = 제품 목록에서 그 품목 칩을 눌렀을 때만 카드 아래에 보이는 안내문(2026-12-08 부속품 및 케이블). items 의 oneLine: true = 카드의 제품명을 줄바꿈 없이 한 줄로(카드 폭에 맞춰 글자 크기를 줄임).",
   "homeBrands": [
     "kyosan"
   ],
@@ -32,6 +32,11 @@
         "ja": "株式会社鈴木商館",
         "en": "Suzuki Shokan Co., Ltd."
       }
+    },
+    {
+      "id": "dss",
+      "name": "DSS",
+      "own": true
     }
   ],
   "categories": [
@@ -68,6 +73,15 @@
         "zh": "制药与薄膜自动化生产线",
         "ja": "製薬・フィルムの自動化生産ライン",
         "en": "Automated pharmaceutical and film production lines"
+      }
+    },
+    {
+      "id": "accessories",
+      "name": {
+        "ko": "부속품 및 케이블",
+        "zh": "配件及电缆",
+        "ja": "部品・ケーブル",
+        "en": "Accessories & Cables"
       }
     }
   ],
@@ -117,7 +131,7 @@
       }
     },
     {
-      "category": "power",
+      "category": "cryogenic",
       "brand": "suzuki",
       "name": "SSC-3700",
       "image": "img/products/suzuki-ssc-3700.jpg",
@@ -182,6 +196,43 @@
         "ja": "Coating・Dryer・Inspection・Sealing・Marking・Slitter・Cutter 一体型ライン",
         "en": "Integrated line: coating, dryer, inspection, sealing, marking, slitter, cutter"
       }
+    },
+    {
+      "category": "accessories",
+      "brand": "dss",
+      "name": {
+        "ko": "엘보",
+        "zh": "弯头",
+        "ja": "エルボ",
+        "en": "Elbow"
+      },
+      "image": "img/products/dss-elbow.jpg",
+      "repair": false
+    },
+    {
+      "category": "accessories",
+      "brand": "dss",
+      "name": {
+        "ko": "RF system 부속케이블 (전원 케이블)",
+        "zh": "RF系统配套电缆（电源电缆）",
+        "ja": "RFシステム付属ケーブル（電源ケーブル）",
+        "en": "RF System Accessory Cable (Power Cable)"
+      },
+      "image": "img/products/dss-imp-cable.jpg",
+      "repair": false,
+      "oneLine": true
+    },
+    {
+      "category": "accessories",
+      "brand": "dss",
+      "name": {
+        "ko": "동축케이블",
+        "zh": "同轴电缆",
+        "ja": "同軸ケーブル",
+        "en": "Coaxial Cable"
+      },
+      "image": "img/products/dss-coaxial-cable.jpg",
+      "repair": false
     }
   ]
 }
