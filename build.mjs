@@ -144,6 +144,7 @@ function renderProducts(t, base, lang) {
   const filters = `<div class="filters" data-filter-root>
     <div class="filter-row"><span class="filter-label">${esc(t.ui.brandCategory)}</span>${chip("bc", "all", t.common.all, true)}${combos.map(p => `<button type="button" class="chip chip-bc" data-filter-bc="${esc(bcKey(p))}" aria-pressed="false">${p.brand ? `<span class="chip-brand">${esc(brandName[p.brand])}</span>` : ""}<span class="chip-cat">${esc(catName[p.category])}</span></button>`).join("")}</div>
   </div>`;
+  // 카드 위 줄 (2026-12-09): 브랜드만. products.json 브랜드에 showCategory: true 면(세진) "브랜드 · 품목"
   const cards = products.items.map(p => {
     const ok = hasAsset(p.image);
     const name = L(p.name, lang);
@@ -153,7 +154,7 @@ function renderProducts(t, base, lang) {
     return `<article class="product-card${ok ? '' : ' is-noimg'}" data-bc="${esc(bcKey(p))}" data-brand="${esc(p.brand || '')}" data-cat="${esc(p.category)}">
       ${media}
       <div class="pc-body">
-        <p class="pc-meta">${p.brand ? esc(brandName[p.brand]) + ' · ' : ''}${esc(catName[p.category])}</p>
+        <p class="pc-meta">${p.brand && !products.brands.find(b => b.id === p.brand)?.showCategory ? esc(brandName[p.brand]) : (p.brand ? esc(brandName[p.brand]) + ' · ' : '') + esc(catName[p.category])}</p>
         <h3 class="pc-name${p.oneLine ? ' is-one-line' : ''}"${p.oneLine ? ` style="--fit:${emWidth(name).toFixed(2)}"` : ''}>${esc(name)}</h3>
         ${L(p.spec, lang) ? `<p class="pc-spec">${esc(L(p.spec, lang))}</p>` : ''}
         ${p.repair ? `<span class="pc-tag">${esc(t.ui.repairTarget)}</span>` : ''}

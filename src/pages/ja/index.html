@@ -1,50 +1,34 @@
 <!-- title: DSS | RF/DC電源機器の供給と修理 | desc: 2006年創立。RF Generator・Matching BoxなどRF/DC電源製品の供給と、KYOSAN韓国修理拠点（A/Sセンター）の運営 -->
-<section class="hero">
-  <div class="hero-split">
-    <div class="hs-text">
-      <p class="eyebrow">RF/DC Power Supply · Sales / Repair</p>
-      <h1>納品で終わりません。<br><em>修理と現場</em>まで責任を持ちます。</h1>
-      <p class="lead">2006年の創立以来、RF Generator、Matching BoxなどのRF/DC電源機器を供給してきました。多様なノウハウで最高の製品と最良のサービスをご提供し、納入後の修理や現場対応まで自社で行います。</p>
-    </div>
-    <div class="hs-img"><img src="../assets/img/home-worldmap.jpg" alt="世界地図上のビジネスネットワーク — BUSINESS NETWORKING DSS CO., LTD." width="2000" height="526"></div>
+<!-- 2026-12-09 홈 = 풀페이지 스크롤 2화면 (휠 한 번 = 한 화면, 마지막은 푸터). 동작은 site.js "홈 풀페이지", 모양은 site.css "홈: 풀페이지".
+     data-fp-seq = 화면이 열릴 때 차례로 나타나는 요소들(문서 순서). 동영상: assets/video/home-1.mp4, home-2.mp4 (첫 장면 그림 = assets/img/home-video-1·2.jpg) -->
+<div class="fp" data-fullpage>
+<section class="fp-sec fp-hero hero" id="intro" data-fp-label="Main" data-fp-seq=".intro-logo, .eyebrow, h1, .lead, .scroll-cue">
+  <video class="fp-video" autoplay muted loop playsinline preload="auto" poster="../assets/img/home-video-1.jpg" aria-hidden="true"><source src="../assets/video/home-1.mp4" type="video/mp4"></video>
+  <span class="fp-shade" aria-hidden="true"></span>
+  <div class="fp-hero-text">
+    <p class="intro-logo"><img src="../assets/img/logo.png" alt="株式会社DSS ロゴ" width="230" height="62"></p>
+    <p class="eyebrow">RF/DC Power Supply · Sales / Repair</p>
+    <h1>納品で終わりません。<br><em>修理と現場</em>まで責任を持ちます。</h1>
+    <p class="lead">2006年の創立以来、RF Generator、Matching BoxなどのRF/DC電源機器を供給してきました。多様なノウハウで最高の製品と最良のサービスをご提供し、納入後の修理や現場対応まで自社で行います。</p>
   </div>
+  <p class="sr">世界地図上のビジネスネットワーク — BUSINESS NETWORKING DSS CO., LTD.</p>
+  <a class="scroll-cue" href="#products"><span>SCROLL DOWN</span><i aria-hidden="true"></i></a>
 </section>
 
+<section class="fp-sec fp-products" id="products" data-fp-label="Products" data-fp-seq=".brand-strip-label, .brand-item, .fp-head > *, .line-brand, .line-card">
+  <video class="fp-video" autoplay muted loop playsinline preload="auto" poster="../assets/img/home-video-2.jpg" aria-hidden="true"><source src="../assets/video/home-2.mp4" type="video/mp4"></video>
+  <span class="fp-shade" aria-hidden="true"></span>
+  <div class="fp-body">
 {{brands}}
-
-<section class="section" id="lines">
-  <div class="wrap">
-    <p class="eyebrow">Products</p>
-    <h2 class="sec-title">取扱製品</h2>
-    <p class="sec-lead">RF/DC Power supply分野の製品を供給しています。</p>
-    {{productLines}}
-    <p class="more-link"><a href="products.html">すべての製品を見る →</a></p>
-  </div>
-</section>
-
-<section class="section sky-band">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow">Repair Service</p>
-      <h2 class="sec-title">見通しの立つ修理、<br>検証された計測環境</h2>
-      <p class="sec-lead">修理受付からご返却まで定められた手順で進め、定期的に校正した計測器で修理結果を確認します。</p>
-      <p class="sky-note">2016年11月より、京三製作所（KYOSAN）の韓国修理拠点（A/Sセンター）を担っています。</p>
-    </div>
-  </div>
-</section>
-
-<section class="cta-band">
-  <div class="wrap">
-    <div class="contact-strip">
-      <div>
-        <h2>機器の修理・現場対応が必要ですか？</h2>
-        <p>お電話またはメールでご連絡いただければ、担当者がご案内します。</p>
+    <div class="wrap fp-lines" id="lines">
+      <div class="fp-head">
+        <p class="eyebrow">Products</p>
+        <h2 class="sec-title">取扱製品</h2>
+        <p class="sec-lead">RF/DC Power supply分野の製品を供給しています。</p>
+        <p class="more-link"><a href="products.html">すべての製品を見る →</a></p>
       </div>
-      <dl>
-        <div><dt>代表電話</dt><dd>{{site.tel}}</dd></div>
-        <div><dt>メール</dt><dd>{{site.email}}</dd></div>
-        <div><dt>受付時間</dt><dd>{{site.hours}}</dd></div>
-      </dl>
+      {{productLines}}
     </div>
   </div>
 </section>
+</div>

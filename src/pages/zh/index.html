@@ -1,50 +1,34 @@
 <!-- title: DSS | RF/DC电源设备供应与维修 | desc: 创立于2006年。供应RF Generator、Matching Box等RF/DC电源产品，并运营KYOSAN韩国维修据点（A/S Center） -->
-<section class="hero">
-  <div class="hero-split">
-    <div class="hs-text">
-      <p class="eyebrow">RF/DC Power Supply · Sales / Repair</p>
-      <h1>不止于供货。<br><em>维修与现场</em>，我们全程负责。</h1>
-      <p class="lead">自2006年创立以来，DSS一直供应RF Generator、Matching Box等RF/DC电源设备。我们凭借丰富的经验提供优质的产品与服务，并亲自负责供货后的维修与现场支持。</p>
-    </div>
-    <div class="hs-img"><img src="../assets/img/home-worldmap.jpg" alt="世界地图上的业务网络 — BUSINESS NETWORKING DSS CO., LTD." width="2000" height="526"></div>
+<!-- 2026-12-09 홈 = 풀페이지 스크롤 2화면 (휠 한 번 = 한 화면, 마지막은 푸터). 동작은 site.js "홈 풀페이지", 모양은 site.css "홈: 풀페이지".
+     data-fp-seq = 화면이 열릴 때 차례로 나타나는 요소들(문서 순서). 동영상: assets/video/home-1.mp4, home-2.mp4 (첫 장면 그림 = assets/img/home-video-1·2.jpg) -->
+<div class="fp" data-fullpage>
+<section class="fp-sec fp-hero hero" id="intro" data-fp-label="Main" data-fp-seq=".intro-logo, .eyebrow, h1, .lead, .scroll-cue">
+  <video class="fp-video" autoplay muted loop playsinline preload="auto" poster="../assets/img/home-video-1.jpg" aria-hidden="true"><source src="../assets/video/home-1.mp4" type="video/mp4"></video>
+  <span class="fp-shade" aria-hidden="true"></span>
+  <div class="fp-hero-text">
+    <p class="intro-logo"><img src="../assets/img/logo.png" alt="DSS株式会社 标志" width="230" height="62"></p>
+    <p class="eyebrow">RF/DC Power Supply · Sales / Repair</p>
+    <h1>不止于供货。<br><em>维修与现场</em>，我们全程负责。</h1>
+    <p class="lead">自2006年创立以来，DSS一直供应RF Generator、Matching Box等RF/DC电源设备。我们凭借丰富的经验提供优质的产品与服务，并亲自负责供货后的维修与现场支持。</p>
   </div>
+  <p class="sr">世界地图上的业务网络 — BUSINESS NETWORKING DSS CO., LTD.</p>
+  <a class="scroll-cue" href="#products"><span>SCROLL DOWN</span><i aria-hidden="true"></i></a>
 </section>
 
+<section class="fp-sec fp-products" id="products" data-fp-label="Products" data-fp-seq=".brand-strip-label, .brand-item, .fp-head > *, .line-brand, .line-card">
+  <video class="fp-video" autoplay muted loop playsinline preload="auto" poster="../assets/img/home-video-2.jpg" aria-hidden="true"><source src="../assets/video/home-2.mp4" type="video/mp4"></video>
+  <span class="fp-shade" aria-hidden="true"></span>
+  <div class="fp-body">
 {{brands}}
-
-<section class="section" id="lines">
-  <div class="wrap">
-    <p class="eyebrow">Products</p>
-    <h2 class="sec-title">主要产品</h2>
-    <p class="sec-lead">我们供应RF/DC Power supply领域的产品。</p>
-    {{productLines}}
-    <p class="more-link"><a href="products.html">查看全部产品 →</a></p>
-  </div>
-</section>
-
-<section class="section sky-band">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow">Repair Service</p>
-      <h2 class="sec-title">可预期的维修，<br>经过验证的计量环境</h2>
-      <p class="sec-lead">从维修受理到返还客户，均按既定流程进行，并使用定期校准的计量仪器确认维修结果。</p>
-      <p class="sky-note">自2016年11月起，DSS担任京三制作所（KYOSAN）的韩国维修据点（A/S Center）。</p>
-    </div>
-  </div>
-</section>
-
-<section class="cta-band">
-  <div class="wrap">
-    <div class="contact-strip">
-      <div>
-        <h2>需要设备维修或现场支持吗？</h2>
-        <p>请通过电话或邮件与我们联系，负责人将为您提供咨询。</p>
+    <div class="wrap fp-lines" id="lines">
+      <div class="fp-head">
+        <p class="eyebrow">Products</p>
+        <h2 class="sec-title">主要产品</h2>
+        <p class="sec-lead">我们供应RF/DC Power supply领域的产品。</p>
+        <p class="more-link"><a href="products.html">查看全部产品 →</a></p>
       </div>
-      <dl>
-        <div><dt>电话</dt><dd>{{site.tel}}</dd></div>
-        <div><dt>邮箱</dt><dd>{{site.email}}</dd></div>
-        <div><dt>咨询时间</dt><dd>{{site.hours}}</dd></div>
-      </dl>
+      {{productLines}}
     </div>
   </div>
 </section>
+</div>

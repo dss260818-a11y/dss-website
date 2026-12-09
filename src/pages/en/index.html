@@ -1,50 +1,34 @@
 <!-- title: DSS | RF/DC Power Equipment Supply and Repair | desc: Founded in 2006. Supplying RF/DC power supply products such as RF generators and matching boxes, and operating the KYOSAN repair base (A/S Center) in Korea -->
-<section class="hero">
-  <div class="hero-split">
-    <div class="hs-text">
-      <p class="eyebrow">RF/DC Power Supply · Sales / Repair</p>
-      <h1>We don't stop at supply.<br>We stand behind <em>repair and the field</em>.</h1>
-      <p class="lead">Since our founding in 2006, DSS has supplied RF/DC power equipment such as RF generators and matching boxes. Drawing on years of know-how, we deliver quality products and service, and we handle repair and on-site support ourselves after delivery.</p>
-    </div>
-    <div class="hs-img"><img src="../assets/img/home-worldmap.jpg" alt="Business network on a world map — BUSINESS NETWORKING DSS CO., LTD." width="2000" height="526"></div>
+<!-- 2026-12-09 홈 = 풀페이지 스크롤 2화면 (휠 한 번 = 한 화면, 마지막은 푸터). 동작은 site.js "홈 풀페이지", 모양은 site.css "홈: 풀페이지".
+     data-fp-seq = 화면이 열릴 때 차례로 나타나는 요소들(문서 순서). 동영상: assets/video/home-1.mp4, home-2.mp4 (첫 장면 그림 = assets/img/home-video-1·2.jpg) -->
+<div class="fp" data-fullpage>
+<section class="fp-sec fp-hero hero" id="intro" data-fp-label="Main" data-fp-seq=".intro-logo, .eyebrow, h1, .lead, .scroll-cue">
+  <video class="fp-video" autoplay muted loop playsinline preload="auto" poster="../assets/img/home-video-1.jpg" aria-hidden="true"><source src="../assets/video/home-1.mp4" type="video/mp4"></video>
+  <span class="fp-shade" aria-hidden="true"></span>
+  <div class="fp-hero-text">
+    <p class="intro-logo"><img src="../assets/img/logo.png" alt="DSS Co., Ltd. logo" width="230" height="62"></p>
+    <p class="eyebrow">RF/DC Power Supply · Sales / Repair</p>
+    <h1>We don't stop at supply.<br>We stand behind <em>repair and the field</em>.</h1>
+    <p class="lead">Since our founding in 2006, DSS has supplied RF/DC power equipment such as RF generators and matching boxes. Drawing on years of know-how, we deliver quality products and service, and we handle repair and on-site support ourselves after delivery.</p>
   </div>
+  <p class="sr">Business network on a world map — BUSINESS NETWORKING DSS CO., LTD.</p>
+  <a class="scroll-cue" href="#products"><span>SCROLL DOWN</span><i aria-hidden="true"></i></a>
 </section>
 
+<section class="fp-sec fp-products" id="products" data-fp-label="Products" data-fp-seq=".brand-strip-label, .brand-item, .fp-head > *, .line-brand, .line-card">
+  <video class="fp-video" autoplay muted loop playsinline preload="auto" poster="../assets/img/home-video-2.jpg" aria-hidden="true"><source src="../assets/video/home-2.mp4" type="video/mp4"></video>
+  <span class="fp-shade" aria-hidden="true"></span>
+  <div class="fp-body">
 {{brands}}
-
-<section class="section" id="lines">
-  <div class="wrap">
-    <p class="eyebrow">Products</p>
-    <h2 class="sec-title">Our products</h2>
-    <p class="sec-lead">We supply products in the RF/DC power supply field.</p>
-    {{productLines}}
-    <p class="more-link"><a href="products.html">View all products →</a></p>
-  </div>
-</section>
-
-<section class="section sky-band">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow">Repair Service</p>
-      <h2 class="sec-title">Predictable repair,<br>verified measurement</h2>
-      <p class="sec-lead">Every repair follows a fixed procedure from intake to return, and results are verified with regularly calibrated instruments.</p>
-      <p class="sky-note">Since November 2016, DSS has served as the Korean repair base (A/S Center) for Kyosan Electric Manufacturing (KYOSAN).</p>
-    </div>
-  </div>
-</section>
-
-<section class="cta-band">
-  <div class="wrap">
-    <div class="contact-strip">
-      <div>
-        <h2>Need equipment repair or on-site support?</h2>
-        <p>Call or email us and our staff will assist you.</p>
+    <div class="wrap fp-lines" id="lines">
+      <div class="fp-head">
+        <p class="eyebrow">Products</p>
+        <h2 class="sec-title">Our products</h2>
+        <p class="sec-lead">We supply products in the RF/DC power supply field.</p>
+        <p class="more-link"><a href="products.html">View all products →</a></p>
       </div>
-      <dl>
-        <div><dt>Tel</dt><dd>{{site.tel}}</dd></div>
-        <div><dt>Email</dt><dd>{{site.email}}</dd></div>
-        <div><dt>Hours</dt><dd>{{site.hours}}</dd></div>
-      </dl>
+      {{productLines}}
     </div>
   </div>
 </section>
+</div>

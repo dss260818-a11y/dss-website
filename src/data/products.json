@@ -1,5 +1,5 @@
 {
-  "_comment": "취급제품 목록 (2026-11-25 기존 홈페이지 dss21.com 의 제품소개·PARTNERS 내용을 옮김). brands = 파트너사(로고: assets/img/brand-<id>.png). categories = RF/DC Power supply · Vacuum · Cryogenic (2026-11-25 Cryogenic·Vacuum 삭제 → 2026-12-01 스즈키쇼칸 제품 등록하며 다시 추가 → 2026-12-02 게이트 밸브 삭제로 Vacuum 다시 삭제). items 의 brand = 파트너사 id (2026-12-01 기존 3개 품목은 모두 kyosan 으로 지정; 홈 파트너사 로고에 마우스를 올리면 해당 브랜드 제품이 뜸, 제품 목록에 브랜드 필터도 자동 생성). image 는 assets/ 기준 경로, null 이면 품목명 타일. 문자열 = 모든 언어 공통, {ko, zh, ja, en} = 언어별. homeBrands = 홈 \"취급 제품\" 칸에 보일 브랜드 id 목록(비우거나 지우면 전체 분류별 카드). (2026-12-08 자사 브랜드 DSS(own:true → 파트너사 소개·홈 로고 띠에서는 빠지고 제품 목록 브랜드 필터에만 표시)와 품목 \"부속품 및 케이블\"(accessories) 추가.) categories 의 note = 제품 목록에서 그 품목 칩을 눌렀을 때만 카드 아래에 보이는 안내문(2026-12-08 부속품 및 케이블). items 의 oneLine: true = 카드의 제품명을 줄바꿈 없이 한 줄로(카드 폭에 맞춰 글자 크기를 줄임).",
+  "_comment": "취급제품 목록 (2026-11-25 기존 홈페이지 dss21.com 의 제품소개·PARTNERS 내용을 옮김). brands = 파트너사(로고: assets/img/brand-<id>.png). categories = RF/DC Power supply · Vacuum · Cryogenic (2026-11-25 Cryogenic·Vacuum 삭제 → 2026-12-01 스즈키쇼칸 제품 등록하며 다시 추가 → 2026-12-02 게이트 밸브 삭제로 Vacuum 다시 삭제). items 의 brand = 파트너사 id (2026-12-01 기존 3개 품목은 모두 kyosan 으로 지정; 홈 파트너사 로고에 마우스를 올리면 해당 브랜드 제품이 뜸, 제품 목록에 브랜드 필터도 자동 생성). image 는 assets/ 기준 경로, null 이면 품목명 타일. 문자열 = 모든 언어 공통, {ko, zh, ja, en} = 언어별. homeBrands = 홈 \"취급 제품\" 칸에 보일 브랜드 id 목록(비우거나 지우면 전체 분류별 카드). (2026-12-08 자사 브랜드 DSS(own:true → 파트너사 소개·홈 로고 띠에서는 빠지고 제품 목록 브랜드 필터에만 표시)와 품목 \"부속품 및 케이블\"(accessories) 추가.) categories 의 note = 제품 목록에서 그 품목 칩을 눌렀을 때만 카드 아래에 보이는 안내문(2026-12-08 부속품 및 케이블). items 의 oneLine: true = 카드의 제품명을 줄바꿈 없이 한 줄로(카드 폭에 맞춰 글자 크기를 줄임). (2026-12-09 제품 카드는 브랜드 + 제품명만: 세진 제품 외 spec(제품명 아래 설명) 삭제, 수리 서비스 대상(repair) 표시 모두 끔. 브랜드의 showCategory: true = 그 브랜드 카드는 위 줄에 \"브랜드 · 품목\"을 표시(세진만), 나머지는 브랜드만. SSC-3700 → Helium Compressor, 극저온 냉동기 → Helium Cryocooler, 엘보 → 동축케이블 부속품.)",
   "homeBrands": [
     "kyosan"
   ],
@@ -22,7 +22,8 @@
         "zh": "世进精密（SEJIN Precision）",
         "ja": "株式会社セジンプレシジョン",
         "en": "SEJIN Precision Co., Ltd."
-      }
+      },
+      "showCategory": true
     },
     {
       "id": "suzuki",
@@ -91,26 +92,14 @@
       "brand": "kyosan",
       "name": "RF Generator",
       "image": "img/products/rf-generator.jpg",
-      "repair": true,
-      "spec": {
-        "ko": "RF 전원 장치",
-        "zh": "RF电源",
-        "ja": "RF電源",
-        "en": "RF power supply"
-      }
+      "repair": false
     },
     {
       "category": "power",
       "brand": "kyosan",
       "name": "Matching Box",
       "image": "img/products/matching-box.jpg",
-      "repair": true,
-      "spec": {
-        "ko": "임피던스 정합기",
-        "zh": "阻抗匹配器",
-        "ja": "インピーダンス整合器",
-        "en": "Impedance matching unit"
-      }
+      "repair": false
     },
     {
       "category": "power",
@@ -122,61 +111,38 @@
         "en": "Electronic MATCHER"
       },
       "image": "img/products/electronic-matcher.jpg",
-      "repair": false,
-      "spec": {
-        "ko": "Matching Box 컨트롤러",
-        "zh": "Matching Box控制器",
-        "ja": "Matching Box コントローラ",
-        "en": "Matching box controller"
-      }
+      "repair": false
     },
     {
       "category": "cryogenic",
       "brand": "suzuki",
-      "name": "SSC-3700",
+      "name": "Helium Compressor",
       "image": "img/products/suzuki-ssc-3700.jpg",
-      "repair": false,
-      "spec": {
-        "ko": "솔리드 스테이트 스위칭 DC 전원 장치",
-        "zh": "固态开关直流电源",
-        "ja": "ソリッドステート・スイッチングDC電源",
-        "en": "Solid state switching DC power supply"
-      }
+      "repair": false
     },
     {
       "category": "cryogenic",
       "brand": "suzuki",
-      "name": {
-        "ko": "극저온 냉동기",
-        "zh": "低温制冷机",
-        "ja": "極低温冷凍機",
-        "en": "Cryocooler"
-      },
+      "name": "Helium Cryocooler",
       "image": "img/products/suzuki-cryocooler.jpg",
-      "repair": false,
-      "spec": {
-        "ko": "극저온 냉동기 (3종)",
-        "zh": "低温制冷机（3款）",
-        "ja": "極低温冷凍機（3機種）",
-        "en": "Cryocooler (3 models)"
-      }
+      "repair": false
     },
     {
       "category": "automation",
       "brand": "sejin",
       "name": {
-        "ko": "마이크로니들 패치 생산설비",
-        "zh": "微针贴片生产设备",
-        "ja": "マイクロニードルパッチ生産設備",
-        "en": "Microneedle Patch Production Equipment"
+        "ko": "마이크로니들 생산설비",
+        "zh": "微针生产设备",
+        "ja": "マイクロニードル生産設備",
+        "en": "Microneedle Production Equipment"
       },
       "image": "img/products/sejin-microneedle-line.jpg",
       "repair": false,
       "spec": {
-        "ko": "마이크로니들 패치 제조 장비 · 클린룸 설비",
-        "zh": "微针贴片制造设备 · 洁净室设备",
-        "ja": "マイクロニードルパッチ製造装置・クリーンルーム設備",
-        "en": "Microneedle patch manufacturing and cleanroom equipment"
+        "ko": "마이크로니들 패치 제조 장비",
+        "zh": "微针贴片制造设备",
+        "ja": "マイクロニードルパッチ製造装置",
+        "en": "Microneedle patch manufacturing equipment"
       }
     },
     {
@@ -201,10 +167,10 @@
       "category": "accessories",
       "brand": "dss",
       "name": {
-        "ko": "엘보",
-        "zh": "弯头",
-        "ja": "エルボ",
-        "en": "Elbow"
+        "ko": "동축케이블 부속품",
+        "zh": "同轴电缆配件",
+        "ja": "同軸ケーブル部品",
+        "en": "Coaxial Cable Accessory"
       },
       "image": "img/products/dss-elbow.jpg",
       "repair": false

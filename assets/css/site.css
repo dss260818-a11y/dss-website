@@ -872,3 +872,146 @@ html.calm .hero .tbd, html.calm .dark .tbd, html.calm .site-footer .tbd, html.ca
 .map-wrap { position: relative; }
 .map-station { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 6px; border-radius: 999px; background: #0052a4; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.35); pointer-events: none; }
 .map-station svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+
+/* ---------- 홈: 풀페이지 스크롤 (2026-12-09) ----------
+   화면 1 = 동영상1(home-1.mp4) + 기존 첫 화면 문구, 화면 2 = 동영상2(home-2.mp4) + 파트너사·취급 제품, 그다음 푸터.
+   각 화면 높이 = 머리글 아래 남은 화면 전체. 휠·스와이프·키보드 한 번에 한 화면씩 이동(site.js "홈 풀페이지" → html.fp-on).
+   스크립트가 꺼졌거나 내용이 화면보다 길면(낮은 가로 화면 등) fp-on 이 빠지고 보통 스크롤 페이지로 보임. */
+.fp { --fp-h: calc(100vh - var(--header-h) - 1px); }
+@supports (height: 100svh) { .fp { --fp-h: calc(100svh - var(--header-h) - 1px - env(safe-area-inset-top, 0px)); } }
+.fp-sec { position: relative; min-height: var(--fp-h); overflow: hidden; background: var(--navy-900); color: #fff; display: flex; flex-direction: column; }
+html.fp-on .fp-sec { height: var(--fp-h); }
+html.fp-on { scrollbar-width: none; overscroll-behavior: none; }
+html.fp-on::-webkit-scrollbar { display: none; }
+.fp-video { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.fp-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* 화면 1 */
+.fp-hero .fp-shade { background: radial-gradient(ellipse 62% 48% at 50% 74%, rgba(6, 20, 38, .74), rgba(6, 20, 38, 0) 74%), linear-gradient(180deg, rgba(6, 20, 38, .1), rgba(6, 20, 38, 0) 35%, rgba(6, 20, 38, 0) 60%, rgba(6, 20, 38, .6)); }
+.fp-hero-text { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translateX(-50%); width: min(780px, 90%); text-align: center; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
+.fp-hero-text .eyebrow { margin-bottom: 10px; }
+.fp-hero-text h1 { font-size: clamp(24px, 2.5vw, 38px); margin-bottom: 14px; }
+.fp-hero-text .lead { font-size: clamp(14px, 1.05vw, 16px); color: #dce6f1; max-width: 640px; margin: 0 auto; }
+.intro-logo { display: inline-block; background: #fff; padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); margin-bottom: 20px; }
+.intro-logo img { width: 190px; height: auto; }
+.scroll-cue { position: absolute; z-index: 2; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.scroll-cue i { position: relative; width: 1px; height: 40px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+.scroll-cue i::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #fff; animation: fp-line 1.8s ease-in-out infinite; }
+.scroll-cue:hover span, .scroll-cue:focus-visible span { color: var(--accent-on-dark); }
+@keyframes fp-line { 0% { top: -40%; } 100% { top: 100%; } }
+
+/* 화면 2: 위 = 파트너사 띠(흰 판), 아래 = 취급 제품. 가운데는 동영상 문구(DEDICATION FOR HUMAN-BEING)가 보이게 비워 둠 */
+.fp-products .fp-shade { background: linear-gradient(180deg, rgba(6, 20, 38, .5), rgba(6, 20, 38, 0) 28%, rgba(6, 20, 38, 0) 52%, rgba(6, 20, 38, .8)); }
+.fp-body { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding-block: clamp(14px, 3vh, 32px) clamp(18px, 4vh, 44px); }
+.fp-products .brand-strip { background: transparent; border: 0; padding-inline: var(--gutter); }
+.fp-products .brand-strip > .wrap { max-width: calc(var(--wrap) - 2 * var(--gutter)); padding: 12px 26px; background: rgba(255, 255, 255, .94); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.fp-products .brand-strip, .fp-products .brand-strip * { text-shadow: none; }
+.fp-lines { width: 100%; }
+.fp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 24px; margin-bottom: 14px; text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
+.fp-head .eyebrow { grid-column: 1; grid-row: 1; color: var(--accent-on-dark); margin-bottom: 6px; }
+.fp-head .sec-title { grid-column: 1; grid-row: 2; color: #fff; margin: 0; }
+.fp-head .sec-lead { grid-column: 2; grid-row: 1; color: #dce6f1; margin: 0 0 4px; text-align: right; }
+.fp-head .more-link { grid-column: 2; grid-row: 2; margin: 0; }
+.fp-head .more-link a { color: #fff; }
+.fp-products .line-brand { color: #fff; border-color: rgba(255, 255, 255, .45); background: rgba(6, 20, 38, .35); margin-bottom: 12px; }
+.fp-products .line-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.fp-products .line-card { background: rgba(255, 255, 255, .96); border-color: transparent; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+.fp-products .line-media { aspect-ratio: auto; height: clamp(80px, 14vh, 160px); }
+.fp-products .line-media img { padding: 10px; }
+.fp-products .line-body { padding: 12px 18px 16px; gap: 2px; }
+.fp-products .line-name { font-size: 18px; }
+
+/* 오른쪽 화면 번호 (site.js 가 만듦) */
+.fp-nav { position: fixed; z-index: 45; right: clamp(12px, 2vw, 32px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 14px; transition: opacity .3s; }
+.fp-nav button { display: flex; align-items: center; gap: 10px; padding: 4px 0; border: 0; background: none; color: rgba(255, 255, 255, .55); font: 700 12px/1 var(--font); letter-spacing: .1em; cursor: pointer; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.fp-nav button::after { content: ""; width: 18px; height: 2px; background: currentColor; transition: width .3s; }
+.fp-nav button[aria-current="true"] { color: #fff; }
+.fp-nav button[aria-current="true"]::after { width: 40px; }
+.fp-nav button:hover { color: #fff; }
+.fp-nav.is-off { opacity: 0; pointer-events: none; }
+.fp-count { position: fixed; z-index: 45; left: clamp(16px, 2.4vw, 40px); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); color: rgba(255, 255, 255, .7); font: 700 13px/1 var(--font); letter-spacing: .12em; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); transition: opacity .3s; }
+.fp-count b { color: #fff; font-size: 18px; }
+.fp-count.is-off { opacity: 0; }
+html:not(.fp-on) .fp-nav, html:not(.fp-on) .fp-count { display: none; }
+
+/* 화면이 열릴 때 차례로 나타나기 (site.js 가 html.fp-anim 과 각 요소의 순서 지연을 붙임) */
+html.fp-anim .fp-item { opacity: 0; transform: translateY(30px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1); transition-delay: 0s; }
+html.fp-anim .fp-sec.is-active .fp-item { opacity: 1; transform: none; transition-delay: var(--fp-delay, 0s); }
+html.fp-anim .scroll-cue.fp-item { transform: translate(-50%, 20px); }
+html.fp-anim .fp-sec.is-active .scroll-cue.fp-item { transform: translateX(-50%); }
+
+/* 화면 비율별 동영상 위치: 좁은 화면은 동영상 속 영문이 잘려 보이지 않게 오른쪽(아시아 쪽)을 보여 줌 */
+@media (max-aspect-ratio: 7/5) { .fp-hero-text { top: 50%; transform: translate(-50%, -50%); } }
+@media (max-aspect-ratio: 1/1) { .fp-hero .fp-video { object-position: 97% 50%; } .fp-products .fp-video { object-position: 100% 50%; } }
+@media (max-height: 820px) and (min-width: 761px) {
+  .intro-logo { padding: 8px 12px; margin-bottom: 14px; } .intro-logo img { width: 150px; }
+  .fp-hero-text h1 { font-size: clamp(22px, 2.2vw, 30px); margin-bottom: 10px; }
+  .fp-hero-text .lead { font-size: 14px; }
+  .scroll-cue i { height: 24px; }
+}
+@media (max-width: 900px) {
+  .fp-head { grid-template-columns: 1fr; }
+  .fp-head .eyebrow, .fp-head .sec-title, .fp-head .sec-lead, .fp-head .more-link { grid-column: 1; grid-row: auto; text-align: left; }
+  .fp-head .sec-lead { margin: 6px 0 0; font-size: 14px; }
+  .fp-head .more-link { margin-top: 4px; }
+}
+@media (max-width: 760px) {
+  .fp-hero-text { top: 50%; transform: translate(-50%, -50%); width: calc(100% - 2 * var(--gutter)); }
+  .intro-logo { padding: 8px 12px; margin-bottom: 16px; } .intro-logo img { width: 150px; }
+  .fp-hero-text h1 { font-size: clamp(21px, 6vw, 26px); }
+  .fp-hero-text .lead { font-size: 14px; }
+  .fp-products .brand-strip > .wrap { padding: 10px 14px; gap: 6px 18px; }
+  .fp-products .line-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .fp-products .line-media { height: clamp(60px, 11vh, 110px); }
+  .fp-products .line-media img { padding: 6px; }
+  .fp-products .line-body { padding: 8px 8px 10px; }
+  .fp-products .line-name { font-size: 13px; line-height: 1.3; }
+  .fp-products .line-desc { font-size: 11px; line-height: 1.35; }
+  .fp-nav { right: 8px; gap: 10px; } .fp-nav button { font-size: 0; } .fp-nav button::after { width: 3px; height: 14px; } .fp-nav button[aria-current="true"]::after { width: 3px; height: 28px; }
+  .fp-count { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue i::after { animation: none; }
+  html.fp-anim .fp-item { transition: none; }
+}
+/* 화면 2 배치: 파트너사 띠 + 제목 줄은 위, 브랜드 표시 + 제품 카드는 아래 → 가운데 동영상 문구가 가려지지 않음 */
+.fp-lines { flex: 1; display: flex; flex-direction: column; }
+.fp-lines .fp-head { margin-bottom: auto; padding-bottom: 16px; }
+.fp-body { justify-content: flex-start; gap: clamp(10px, 2vh, 20px); }
+.fp-count { left: auto; right: clamp(12px, 2vw, 32px); }
+/* 세로 화면: 동영상 속 영문이 화면 끝에 조각으로 걸리지 않도록 오른쪽 끝 기준으로 조금 확대 (화면 비율별) */
+@media (max-aspect-ratio: 1/1) {
+  .fp-video { object-position: 100% 50%; transform-origin: 100% 50%; }
+  .fp-hero .fp-video { object-position: 100% 50%; transform: scale(2.1); }
+  .fp-products .fp-video { object-position: 100% 50%; transform: scale(1.7); }
+}
+@media (max-aspect-ratio: 7/10) { .fp-hero .fp-video { transform: scale(1.85); } .fp-products .fp-video { transform: scale(1.5); } }
+@media (max-aspect-ratio: 3/5) { .fp-hero .fp-video { transform: scale(1.6); } .fp-products .fp-video { transform: scale(1.3); } }
+@media (max-aspect-ratio: 1/2) { .fp-hero .fp-video { transform: scale(1.3); } .fp-products .fp-video { transform: scale(1.08); } }
+.fp-lines .line-brand { align-self: flex-start; }
+@media (max-width: 760px) {
+  /* 휴대폰: 파트너사 로고 3개를 한 줄로 */
+  .fp-products .brand-logos { flex-wrap: nowrap; gap: 6px 14px; width: 100%; justify-content: space-between; }
+  .fp-products .brand-logos img { height: 22px; }
+  .fp-products .brand-strip-label { font-size: 12px; }
+}
+
+/* 화면 2 제품 카드 (2026-12-09 요청): 카드 크기는 그대로, 사진은 크게, 하늘색 설명 줄은 세진 제품만 남김.
+   카드 높이 = 예전(사진 칸 + 글 칸 87px, 휴대폰 68px)으로 고정하고, 설명 줄이 빠진 만큼 사진 칸이 늘어남 */
+.fp-products .line-card { min-height: calc(clamp(80px, 14vh, 160px) + 87px); }
+.fp-products .line-media { flex: 1 1 auto; height: auto; min-height: 0; }
+.fp-products .line-media img { position: absolute; inset: 0; padding: 4px; object-fit: contain; }
+.fp-products .line-media { position: relative; }
+.fp-products .line-card:not([data-brand="sejin"]) .line-desc { display: none; }
+.fp-products .line-card:not([data-brand="sejin"]) .line-body { padding: 10px 18px 14px; }
+@media (max-width: 760px) {
+  .fp-products .line-card { min-height: calc(clamp(60px, 11vh, 110px) + 68px); }
+  .fp-products .line-media { min-height: clamp(60px, 11vh, 110px); }
+  .fp-products .line-media img { padding: 2px; }
+  .fp-products .line-card:not([data-brand="sejin"]) .line-body { padding: 6px 8px 8px; }
+}
+/* 화면 2: 파트너사마다 제품 사진 크기를 KYOSAN 과 같게 (2026-12-09) — 카드 폭은 항상 한 줄 3칸 기준, 사진 칸 높이는 KYOSAN 카드 사진 칸 높이로 고정.
+   제품이 2개인 브랜드는 3칸 중 왼쪽 2칸. 사진은 잘리지 않게 전체를 보여 줌(원본 비율이 달라 폭만 조금 다를 수 있음) */
+.fp-products .line-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fp-products .line-media { flex: none; height: calc(clamp(80px, 14vh, 160px) + 30px); }
+@media (max-width: 760px) { .fp-products .line-media { height: calc(clamp(60px, 11vh, 110px) + 35px); } }

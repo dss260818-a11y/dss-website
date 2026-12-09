@@ -79,7 +79,7 @@
         if (lineBrand) lineBrand.textContent = m.getAttribute('data-brand-name');
         m.blur();
         var sec = document.getElementById('lines') || lineGrid;
-        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!document.documentElement.classList.contains('fp-on')) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); // 풀페이지 홈에서는 같은 화면 안이라 이동 안 함
       });
     });
   }
@@ -172,6 +172,178 @@
     io.observe(list);
     Array.prototype.forEach.call(list.children, function (li, i) { li.style.transitionDelay = (Math.min(i, 3) * 0.06) + 's'; io.observe(li); });
   });
+
+  // 홈 풀페이지 (2026-12-09): [data-fullpage] 의 .fp-sec 화면들 + 마지막 푸터를 휠 한 번·스와이프 한 번·키 한 번에 한 칸씩 이동.
+  // 내용이 화면에 다 들어가지 않으면(낮은 가로 화면 등) html.fp-on 을 빼서 보통 스크롤로 둠. 화면이 열릴 때 data-fp-seq 요소가 차례로 나타남.
+  var fpRoot = document.querySelector('[data-fullpage]');
+  if (fpRoot) (function () {
+    var html = document.documentElement;
+    var secs = Array.prototype.slice.call(fpRoot.querySelectorAll('.fp-sec'));
+    var footerEl = document.querySelector('.site-footer');
+    var headerEl = document.querySelector('.site-header');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var stops = secs.length + (footerEl ? 1 : 0);
+    var cur = 0, busy = false, lastWheel = 0, wheelUsed = false;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+
+    // 차례로 나타날 요소와 순서별 지연
+    secs.forEach(function (sec) {
+      var sel = sec.getAttribute('data-fp-seq');
+      if (!sel) return;
+      Array.prototype.forEach.call(sec.querySelectorAll(sel), function (el, i) {
+        el.classList.add('fp-item');
+        el.style.setProperty('--fp-delay', (0.15 + i * 0.13).toFixed(2) + 's');
+      });
+    });
+    if (!reduce) html.classList.add('fp-anim');
+
+    // 오른쪽 화면 번호(01·02) + 왼쪽 아래 01 / 02
+    var nav = document.createElement('nav');
+    nav.className = 'fp-nav';
+    nav.setAttribute('aria-label', 'Sections');
+    var navBtns = secs.map(function (sec, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = pad(i + 1);
+      b.setAttribute('aria-label', pad(i + 1) + ' ' + (sec.getAttribute('data-fp-label') || ''));
+      b.addEventListener('click', function () { go(i); });
+      nav.appendChild(b);
+      return b;
+    });
+    var count = document.createElement('div');
+    count.className = 'fp-count'; count.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(nav); document.body.appendChild(count);
+
+    var enabled = function () { return html.classList.contains('fp-on'); };
+    var blocked = function () { return !enabled() || document.body.classList.contains('nav-open') || !!document.querySelector('dialog[open]'); };
+    // i번째 칸의 스크롤 위치: 화면은 머리글 바로 아래에 맞춤, 마지막 칸(푸터)은 페이지 맨 아래
+    var topOf = function (i) {
+      if (i >= secs.length) return Math.max(0, html.scrollHeight - window.innerHeight);
+      return Math.max(0, Math.round(secs[i].getBoundingClientRect().top + window.scrollY - (headerEl ? headerEl.offsetHeight : 0)));
+    };
+    var playVideo = function (v, on) {
+      if (!v) return;
+      if (on && !reduce) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+    };
+    var setActive = function (i) {
+      cur = i;
+      var a = Math.min(i, secs.length - 1);
+      secs.forEach(function (s, k) {
+        var on = !enabled() || k === a; // 보통 스크롤일 때는 모두 보이게
+        s.classList.toggle('is-active', on);
+        playVideo(s.querySelector('video'), on);
+      });
+      navBtns.forEach(function (b, k) { if (k === a) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      count.innerHTML = '<b>' + pad(a + 1) + '</b> / ' + pad(secs.length);
+      var atFooter = i >= secs.length;
+      nav.classList.toggle('is-off', atFooter); count.classList.toggle('is-off', atFooter);
+    };
+    var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var animTo = function (y, done) {
+      var start = window.scrollY, dist = y - start, t0 = null, dur = 900;
+      if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, y); done(); return; }
+      var frame = function (ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        window.scrollTo(0, Math.round(start + dist * ease(p)));
+        if (p < 1) requestAnimationFrame(frame); else done();
+      };
+      requestAnimationFrame(frame);
+    };
+    var go = function (i) {
+      i = Math.max(0, Math.min(stops - 1, i));
+      if (busy || (i === cur && Math.abs(window.scrollY - topOf(i)) < 2)) return;
+      busy = true;
+      setActive(i);
+      animTo(topOf(i), function () { setTimeout(function () { busy = false; }, 120); });
+    };
+
+    // 휠: 한 번의 휠 동작(이벤트 사이 0.2초 이내로 이어지는 묶음, 트랙패드 관성 포함)마다 한 칸
+    window.addEventListener('wheel', function (e) {
+      if (blocked() || e.ctrlKey) return;
+      e.preventDefault();
+      var now = Date.now(), gap = now - lastWheel;
+      lastWheel = now;
+      if (gap > 200) wheelUsed = false;
+      if (wheelUsed || busy || Math.abs(e.deltaY) < 2) return;
+      wheelUsed = true;
+      go(cur + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
+
+    // 터치: 40px 넘게 밀면 한 칸
+    var touchY = null;
+    window.addEventListener('touchstart', function (e) { touchY = !blocked() && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+    window.addEventListener('touchmove', function (e) { if (touchY !== null && e.cancelable) e.preventDefault(); }, { passive: false });
+    window.addEventListener('touchend', function (e) {
+      if (touchY === null) return;
+      var dy = touchY - e.changedTouches[0].clientY;
+      touchY = null;
+      if (Math.abs(dy) > 40) go(cur + (dy > 0 ? 1 : -1));
+    });
+
+    // 키보드: ↓ PageDown Space / ↑ PageUp Shift+Space / Home End
+    document.addEventListener('keydown', function (e) {
+      if (blocked() || e.altKey || e.ctrlKey || e.metaKey) return;
+      var tg = e.target, k = e.key, d = 0;
+      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+      if (k === ' ' && tg && /^(A|BUTTON)$/.test(tg.tagName)) return;
+      if (k === 'Home') d = -stops; else if (k === 'End') d = stops;
+      else if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) d = 1;
+      else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) d = -1;
+      if (!d) return;
+      e.preventDefault();
+      go(cur + d);
+    });
+
+    // 화면 안 링크(#products 등) → 그 화면으로
+    Array.prototype.forEach.call(fpRoot.querySelectorAll('a[href^="#"]'), function (a) {
+      var idx = secs.findIndex(function (s) { return '#' + s.id === a.getAttribute('href'); });
+      if (idx < 0) return;
+      a.addEventListener('click', function (e) { if (!enabled()) return; e.preventDefault(); go(idx); });
+    });
+
+    // 스크롤바·Tab 이동 등으로 위치가 바뀐 뒤에는 가장 가까운 칸으로 표시만 갱신
+    var nearest = function () {
+      var y = window.scrollY, best = 0, bd = Infinity;
+      for (var i = 0; i < stops; i++) { var dd = Math.abs(topOf(i) - y); if (dd < bd) { bd = dd; best = i; } }
+      return best;
+    };
+    var idle;
+    window.addEventListener('scroll', function () {
+      if (busy) return;
+      clearTimeout(idle);
+      idle = setTimeout(function () { var n = nearest(); if (n !== cur || !enabled()) setActive(n); }, 150);
+    }, { passive: true });
+
+    // 내용이 화면 안에 다 들어가는지 확인 → 들어가면 풀페이지, 아니면 보통 스크롤
+    var fits = function () {
+      return secs.every(function (s) {
+        var r = s.getBoundingClientRect();
+        var body = s.querySelector('.fp-body');
+        if (body && body.lastElementChild && body.lastElementChild.offsetTop + body.lastElementChild.offsetHeight > body.clientHeight + 1) return false;
+        var tx = s.querySelector('.fp-hero-text'), cue = s.querySelector('.scroll-cue');
+        if (tx) {
+          var t = tx.getBoundingClientRect();
+          var limit = cue ? cue.offsetTop + r.top : r.bottom; // offsetTop: 나타나기 이동(transform)과 무관한 위치
+          if (t.top < r.top - 1 || t.bottom > limit - 4) return false;
+        }
+        return true;
+      });
+    };
+    var layout = function () {
+      html.classList.add('fp-on');
+      if (!fits()) html.classList.remove('fp-on');
+      if (enabled() && !busy) window.scrollTo(0, topOf(cur));
+      setActive(cur);
+    };
+    var rt;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
+    if (reduce) secs.forEach(function (s) { var v = s.querySelector('video'); if (v) { v.removeAttribute('autoplay'); v.pause(); } });
+    html.classList.add('fp-on');
+    var startIdx = secs.findIndex(function (s) { return location.hash === '#' + s.id; });
+    cur = startIdx > 0 ? startIdx : nearest();
+    layout();
+    window.addEventListener('load', function () { layout(); });
+  })();
 
   // 이미지 크게 보기 (dialog). 배경을 눌러도 닫힘
   document.querySelectorAll('[data-dialog]').forEach(function (btn) {
