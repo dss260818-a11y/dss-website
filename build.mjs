@@ -100,22 +100,12 @@ function imgSlot(slot, label, ratio, base) {
 
 // 취급 브랜드 띠 (레드팀 18): products.json 의 브랜드. assets/img/brand-<id>.(png|svg|jpg) 로고가 있으면 로고, 없으면 글자 로고
 function renderBrands(t, base, lang) {
-  // 로고에 마우스를 올리거나(포커스·탭) 하면 해당 브랜드 제품(items 의 brand)이 팝업으로 뜸
-  const href = `${base}${lang}/products.html`;
+  // 2026-12-09 홈 2화면: 로고만 표시(클릭·팝업 없음). 브랜드 전환은 아래 제품 칸의 파트너 탭(renderProductLines)
   const logos = products.brands.filter(b => !b.own).map(b => { // own = 자사 브랜드(DSS): 파트너사 띠에서 제외
     const file = ['png', 'svg', 'jpg', 'webp'].map(e => `img/brand-${b.id}.${e}`).find(hasAsset);
     const name = L(b.name, lang);
     const mark = file ? `<img src="${base}assets/${file}" alt="${esc(name)}">` : `<span class="brand-word">${esc(name)}</span>`;
-    const items = products.items.filter(p => p.brand === b.id);
-    const list = items.length
-      ? `<ul class="bp-list">${items.map(p => {
-          const pn = L(p.name, lang);
-          const img = hasAsset(p.image) ? `<img src="${base}assets/${esc(p.image)}" alt="" loading="lazy">` : `<span class="bp-noimg"></span>`;
-          return `<li>${img}<span>${esc(pn)}</span></li>`;
-        }).join('')}</ul>`
-      : `<p class="bp-empty">${esc(t.ui.brandNoItems)}</p>`;
-    return `<li class="brand-item"><a class="brand-mark" href="${href}" data-brand="${esc(b.id)}" data-brand-name="${esc(name)}" aria-describedby="bp-${esc(b.id)}"${(products.homeBrands || []).includes(b.id) ? " aria-current=\"true\"" : ""}>${mark}</a>
-      <div class="brand-pop" id="bp-${esc(b.id)}" role="tooltip"><p class="bp-title">${esc(name)}</p>${list}</div></li>`;
+    return `<li class="brand-item"><span class="brand-mark">${mark}</span></li>`;
   }).join('');
   return `<section class="brand-strip" aria-label="${esc(t.ui.brandsTitle)}"><div class="wrap">
     <p class="brand-strip-label">${esc(t.ui.brandsTitle)}</p>
@@ -177,12 +167,14 @@ function renderProducts(t, base, lang) {
 // 홈의 제품 분야 카드: products.json 의 categories 순서, 분야별 첫 제품 사진 + 품목명 목록
 function renderProductLines(t, base, lang) {
   // products.json 의 homeBrands 가 있으면 홈에는 그 브랜드 제품만 제품별 카드로 (2026-12-01 교산만).
-  // 다른 브랜드 제품 카드도 hidden 으로 함께 넣어 두고, 위 파트너사 로고를 클릭하면 그 브랜드 제품으로 바뀜 (site.js)
+  // 다른 브랜드 제품 카드도 hidden 으로 함께 넣어 두고, 파트너 탭을 클릭하면 그 브랜드 제품으로 바뀜 (site.js)
   if (products.homeBrands?.length) {
     const order = products.brands.map(b => b.id);
     const branded = products.items.filter(p => p.brand && !products.brands.find(b => b.id === p.brand)?.own).sort((a, b) => order.indexOf(a.brand) - order.indexOf(b.brand));
     const first = products.brands.find(b => b.id === products.homeBrands[0]);
-    return `<p class="line-brand" data-line-brand>${esc(L(first?.name, lang))}</p>
+    // 2026-12-09: 브랜드 이름 칸을 파트너 탭 줄로 (같은 모양의 칸을 옆에 나란히, 클릭하면 그 브랜드 제품으로 바뀜, site.js)
+    const tabs = products.brands.filter(b => !b.own && branded.some(p => p.brand === b.id));
+    return `<div class="line-brands" role="group" aria-label="${esc(t.ui.brandsTitle)}">${tabs.map(b => `<button type="button" class="line-brand" data-line-tab="${esc(b.id)}" aria-pressed="${b.id === first?.id}">${esc(L(b.name, lang))}</button>`).join('')}</div>
     <div class="line-grid" data-line-grid>${branded.map(p => `<a class="line-card" href="products.html" data-brand="${esc(p.brand)}"${products.homeBrands.includes(p.brand) ? "" : " hidden"}>
       ${hasAsset(p.image) ? `<span class="line-media"><img src="${base}assets/${esc(p.image)}" alt="${esc(L(p.name, lang))}" loading="lazy"></span>` : ""}
       <span class="line-body"><span class="line-name">${esc(L(p.name, lang))}</span>

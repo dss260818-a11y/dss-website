@@ -65,21 +65,15 @@
     }
   });
 
-  // 홈: 파트너사 로고 클릭 → 아래 "취급 제품" 칸을 그 브랜드 제품으로 바꾸고 그 칸으로 이동 (2026-12-01)
+  // 홈: 제품 칸의 파트너 탭 클릭 → 그 브랜드 제품 카드만 보이게 (2026-12-09, 위 로고 띠는 클릭 안 됨)
   var lineGrid = document.querySelector('[data-line-grid]');
   if (lineGrid) {
-    var lineBrand = document.querySelector('[data-line-brand]');
-    var marks = document.querySelectorAll('.brand-mark[data-brand]');
-    marks.forEach(function (m) {
-      m.addEventListener('click', function (e) {
-        e.preventDefault();
-        var id = m.getAttribute('data-brand');
+    var lineTabs = document.querySelectorAll('[data-line-tab]');
+    lineTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var id = tab.getAttribute('data-line-tab');
         Array.prototype.forEach.call(lineGrid.children, function (c) { c.hidden = c.getAttribute('data-brand') !== id; });
-        marks.forEach(function (o) { if (o === m) o.setAttribute('aria-current', 'true'); else o.removeAttribute('aria-current'); });
-        if (lineBrand) lineBrand.textContent = m.getAttribute('data-brand-name');
-        m.blur();
-        var sec = document.getElementById('lines') || lineGrid;
-        if (!document.documentElement.classList.contains('fp-on')) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); // 풀페이지 홈에서는 같은 화면 안이라 이동 안 함
+        lineTabs.forEach(function (o) { o.setAttribute('aria-pressed', o === tab ? 'true' : 'false'); });
       });
     });
   }

@@ -105,9 +105,9 @@
       "category": "power",
       "brand": "kyosan",
       "name": {
-        "ko": "전자MATCHER",
-        "zh": "电子MATCHER",
-        "ja": "電子MATCHER",
+        "ko": "전자 MATCHER",
+        "zh": "电子 MATCHER",
+        "ja": "電子 MATCHER",
         "en": "Electronic MATCHER"
       },
       "image": "img/products/electronic-matcher.jpg",
@@ -131,9 +131,9 @@
       "category": "automation",
       "brand": "sejin",
       "name": {
-        "ko": "마이크로니들 생산설비",
-        "zh": "微针生产设备",
-        "ja": "マイクロニードル生産設備",
+        "ko": "Microneedle 생산설비",
+        "zh": "Microneedle 生产设备",
+        "ja": "Microneedle 生産設備",
         "en": "Microneedle Production Equipment"
       },
       "image": "img/products/sejin-microneedle-line.jpg",
@@ -167,10 +167,10 @@
       "category": "accessories",
       "brand": "dss",
       "name": {
-        "ko": "동축케이블 부속품",
-        "zh": "同轴电缆配件",
-        "ja": "同軸ケーブル部品",
-        "en": "Coaxial Cable Accessory"
+        "ko": "동축케이블 부속품 류",
+        "zh": "同轴电缆配件类",
+        "ja": "同軸ケーブル部品類",
+        "en": "Coaxial Cable Accessories"
       },
       "image": "img/products/dss-elbow.jpg",
       "repair": false
@@ -179,10 +179,10 @@
       "category": "accessories",
       "brand": "dss",
       "name": {
-        "ko": "RF system 부속케이블 (전원 케이블)",
-        "zh": "RF系统配套电缆（电源电缆）",
-        "ja": "RFシステム付属ケーブル（電源ケーブル）",
-        "en": "RF System Accessory Cable (Power Cable)"
+        "ko": "RF system 부속케이블 류",
+        "zh": "RF系统配套电缆类",
+        "ja": "RFシステム付属ケーブル類",
+        "en": "RF System Accessory Cables"
       },
       "image": "img/products/dss-imp-cable.jpg",
       "repair": false,
