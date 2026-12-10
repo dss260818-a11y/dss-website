@@ -329,22 +329,43 @@ const TAG_RE = new RegExp(`<(${EDITABLE})\\b([^>]*)>([^<>]+)</\\1>`, 'g');
 const textKey = (s) => crypto.createHash('sha1').update(s).digest('base64url').slice(0, 10);
 let tagged = 0;
 
-function tagTexts(html, scope) {
-  const used = new Map();
+// 언어 사이의 짝 목록. 한국어를 고쳤을 때 영·중·일판의 어느 자리에 넣을지 알려면
+// 이게 있어야 한다 — 번호가 원문 해시라서 'ko:index:abc' 만 보고는 영어판 자리를 알 수 없다.
+// 네 언어의 쪽 구조가 같다는 점을 이용해 '같은 쪽의 같은 순번'끼리 묶는다.
+const textmap = {};
+
+// used(순번 카운터)를 밖에서 받는 이유: 머리말과 꼬리말은 따로 호출되지만 번호가 ko:_ 로 같다.
+// 카운터를 안에서 새로 만들면 양쪽에 다 있는 '회사소개' 가 같은 번호를 받아 함께 바뀐다.
+function tagTexts(html, scope, used, collect) {
   return html.replace(TAG_RE, (m, tag, attrs, text) => {
     if (!text.trim()) return m;                    // 공백뿐
     if (/\bdata-t=/.test(attrs)) return m;         // 이미 달렸다
     if (/\bclass="[^"]*\btbd\b/.test(attrs)) return m; // 미확정 표시는 고칠 대상이 아니다
-    const base = textKey(text.trim());
+    const body = text.trim();
+    const base = textKey(body);
     const n = (used.get(base) ?? 0) + 1;           // 같은 글이 한 쪽에 여러 번 나오면 순번을 붙인다
     used.set(base, n);
+    const id = base + (n > 1 ? '-' + n : '');
+    collect.push([id, body]);                      // 원문도 함께 — 고치는 창에서 네 언어를 나란히 보여준다
     tagged++;
-    return `<${tag}${attrs} data-t="${scope}:${base}${n > 1 ? '-' + n : ''}">${text}</${tag}>`;
+    return `<${tag}${attrs} data-t="${scope}:${id}">${text}</${tag}>`;
   });
 }
 
 function page({ t, lang, relPath, title, desc, body, depth, cur }) {
   const base = '../'.repeat(depth);
+
+  // 머리말·꼬리말은 번호가 ko:_ 로 같으므로 카운터를 함께 쓴다.
+  const commonUsed = new Map(), commonKeys = [];
+  const pageUsed = new Map(), pageKeys = [];
+  const headHtml = tagTexts(header(t, cur, base, lang, relPath), `${lang}:_`, commonUsed, commonKeys);
+  const bodyHtml = tagTexts(markTBD(expand(body, t, base, lang), t), `${lang}:${relPath}`, pageUsed, pageKeys);
+  const footHtml = tagTexts(markTBD(footer(t, base, lang, relPath), t), `${lang}:_`, commonUsed, commonKeys);
+
+  // '_' 는 어느 쪽에서 적어도 같은 값이다 — 덮어써도 된다.
+  (textmap['_'] ??= {})[lang] = commonKeys;
+  (textmap[relPath] ??= {})[lang] = pageKeys;
+
   const alt = [...LANGS.map(l => `<link rel="alternate" hreflang="${I18N[l].htmlLang}" href="${base}${l}/${relPath}.html">`),
     `<link rel="alternate" hreflang="x-default" href="${base}${DEFAULT_LANG}/${relPath}.html">`].join('\n');
   return `<!doctype html>
@@ -359,11 +380,11 @@ ${alt}
 <link rel="stylesheet" href="${base}assets/css/site.css">
 </head>
 <body data-page="${cur}">
-${tagTexts(header(t, cur, base, lang, relPath), `${lang}:_`)}
+${headHtml}
 <main id="main">
-${tagTexts(markTBD(expand(body, t, base, lang), t), `${lang}:${relPath}`)}
+${bodyHtml}
 </main>
-${tagTexts(markTBD(footer(t, base, lang, relPath), t), `${lang}:_`)}
+${footHtml}
 <script src="${base}assets/js/site.js" defer></script>
 </body>
 </html>
@@ -476,4 +497,22 @@ ${LANGS.map(l => `      <p class="sec-lead"><strong>${esc(notFound(l).title)}</s
 </body>
 </html>
 `);
-console.log(`built ${count} pages + 404 → dist/ (langs: ${LANGS.join(', ')}), 고칠 수 있는 문구 ${tagged}개`);
+// 언어 사이 짝 목록. 고치는 창이 이것을 읽어 네 언어를 나란히 보여주고,
+// 저장할 때 각 언어의 어느 자리인지 찾는다.
+// 짝은 '같은 쪽의 같은 순번'이다 — 네 언어의 쪽 구조가 같아야 성립한다.
+// 구조가 어긋나면 엉뚱한 자리에 번역이 들어가므로, 어긋난 쪽은 아예 빼고 경고한다.
+let dropped = 0;
+for (const [p, byLang] of Object.entries(textmap)) {
+  const counts = LANGS.map((l) => byLang[l]?.length ?? 0);
+  if (new Set(counts).size > 1) {
+    console.warn(`! 언어별 문구 수가 다르다 → 자동번역에서 제외: ${p} (${LANGS.map((l, i) => `${l} ${counts[i]}`).join(' / ')})`);
+    delete textmap[p];
+    dropped++;
+  }
+}
+fs.writeFileSync(path.join(DIST, 'textmap.json'), JSON.stringify({ langs: LANGS, pages: textmap }));
+
+console.log(
+  `built ${count} pages + 404 → dist/ (langs: ${LANGS.join(', ')}), 고칠 수 있는 문구 ${tagged}개` +
+    (dropped ? `, 짝이 안 맞아 제외한 쪽 ${dropped}개` : '')
+);

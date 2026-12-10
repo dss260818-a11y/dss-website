@@ -47,8 +47,14 @@
       'body.dss-editing{padding-bottom:52px}' +
       '.dss-back{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:grid;' +
       'place-items:center;padding:20px}' +
-      '.dss-box{background:#fff;color:#1a1a1a;border-radius:12px;padding:22px;width:min(560px,100%);' +
-      'font:15px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}' +
+      '.dss-box{background:#fff;color:#1a1a1a;border-radius:12px;padding:22px;width:min(680px,100%);' +
+      'max-height:86vh;overflow:auto;font:15px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}' +
+      '.dss-lang{margin-top:12px}' +
+      '.dss-lang b{display:block;font-size:13px;font-weight:600;color:#555;margin-bottom:4px}' +
+      '.dss-lang b i{font-style:normal;font-weight:400;color:#aaa;margin-left:6px}' +
+      '.dss-lang textarea{min-height:58px}' +
+      '.dss-lang.src textarea{min-height:88px;border-color:' + BRAND + ';border-width:2px}' +
+      '.dss-wait{color:#888;font-size:14px;padding:14px 0}' +
       '.dss-box h2{margin:0 0 4px;font-size:16px}' +
       '.dss-box .key{font:12px/1.4 ui-monospace,monospace;color:#888;margin:0 0 14px;word-break:break-all}' +
       '.dss-box textarea{width:100%;min-height:110px;font:inherit;padding:10px;border:1px solid #ccc;' +
@@ -140,74 +146,184 @@
 
   var LANGNAME = { ko: '한국어', ja: '日本語', zh: '中文', en: 'English' };
 
+  var tidy = function (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  };
+
   function editor(node) {
     var key = node.getAttribute('data-t');
     var part = key.split(':');
+    var myLang = part[0];
     var m = modal('문구 고치기');
 
-    // 어디까지 바뀌는지 미리 알려 준다. 전화번호를 한국어판에서만 고치고
-    // 영·중·일판에 옛 번호가 남는 사고가 가장 흔하다.
-    var note = el('p', 'key');
-    note.appendChild(
-      document.createTextNode(
-        (part[1] === '_' ? '머리말·꼬리말 — 24쪽이 함께 바뀝니다' : '이 쪽에서만 바뀝니다') +
-          ' · ' + (LANGNAME[part[0]] || part[0]) + '판만 (다른 언어는 각각 고쳐야 합니다)'
-      )
+    m.box.appendChild(
+      el('p', 'key', part[1] === '_' ? '머리말·꼬리말 — 24쪽이 함께 바뀝니다' : '이 쪽에서만 바뀝니다')
     );
-    note.appendChild(el('br'));
-    note.appendChild(document.createTextNode(key));
-    m.box.appendChild(note);
 
-    var ta = el('textarea');
-    ta.value = node.textContent;
-    m.box.appendChild(ta);
+    var area = el('div');
+    var wait = el('p', 'dss-wait', '네 언어를 불러오는 중…');
+    area.appendChild(wait);
+    m.box.appendChild(area);
 
     var err = el('p', 'err');
-    var row = el('div', 'row');
+    var rows = {}; // lang → { key, original, current, ta }
 
-    var save = el('button', 'go', '저장');
-    save.onclick = function () {
-      err.textContent = '';
-      save.disabled = true;
-      post('/api/text', { key: key, value: ta.value })
-        .then(function (d) {
-          // 같은 번호가 이 쪽에 여러 번 나올 수 있다 (꼬리말이 특히 그렇다).
-          var all = document.querySelectorAll('[data-t="' + key.replace(/"/g, '\\"') + '"]');
-          for (var i = 0; i < all.length; i++) all[i].textContent = d.value;
+    // 네 언어를 한꺼번에 받아 온다. 짝은 build.mjs 가 구워 둔 textmap.json 이 알고 있다.
+    fetch('/api/text?key=' + encodeURIComponent(key), { credentials: 'same-origin' })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d.ok) throw new Error(d.error || '불러오지 못했습니다.');
+        build(d);
+      })
+      .catch(function (e) {
+        wait.textContent = '';
+        err.textContent = e.message || '불러오지 못했습니다.';
+      });
+
+    function build(d) {
+      area.textContent = '';
+
+      // 지금 보고 있는 언어를 맨 위에 둔다.
+      var items = d.items.slice().sort(function (a, b) {
+        return (a.lang === myLang ? -1 : 0) - (b.lang === myLang ? -1 : 0);
+      });
+
+      items.forEach(function (it) {
+        var box = el('div', 'dss-lang' + (it.lang === myLang ? ' src' : ''));
+        var cap = el('b', null, LANGNAME[it.lang] || it.lang);
+        if (it.current != null) cap.appendChild(el('i', null, '고쳐진 상태'));
+        box.appendChild(cap);
+
+        var ta = el('textarea');
+        ta.value = it.current != null ? it.current : it.original || '';
+        box.appendChild(ta);
+        area.appendChild(box);
+
+        rows[it.lang] = { key: it.key, original: it.original, current: it.current, ta: ta };
+      });
+
+      if (!d.paired) {
+        err.textContent = '이 자리는 언어끼리 짝이 맞지 않아 이 언어판만 고칠 수 있습니다.';
+      }
+
+      m.box.appendChild(buttons(d.paired));
+      m.box.appendChild(err);
+      rows[myLang].ta.focus();
+    }
+
+    function buttons(paired) {
+      var row = el('div', 'row');
+
+      var tr = el('button', null, '나머지 언어로 번역');
+      tr.onclick = function () {
+        err.textContent = '';
+        var targets = Object.keys(rows).filter(function (l) {
+          return l !== myLang;
+        });
+        if (!targets.length) return;
+        tr.disabled = true;
+        tr.textContent = '옮기는 중…';
+        post('/api/translate', { text: rows[myLang].ta.value, from: myLang, to: targets })
+          .then(function (d) {
+            for (var l in d.translations) if (rows[l]) rows[l].ta.value = d.translations[l];
+            if (d.failed && d.failed.length) {
+              err.textContent =
+                d.failed
+                  .map(function (l) {
+                    return LANGNAME[l] || l;
+                  })
+                  .join('·') + '은(는) 옮기지 못했습니다. 직접 적어 주세요.';
+            }
+          })
+          .catch(function (e) {
+            err.textContent = e.message;
+          })
+          .then(function () {
+            tr.disabled = false;
+            tr.textContent = '나머지 언어로 번역';
+          });
+      };
+      if (paired) row.appendChild(tr);
+
+      var save = el('button', 'go', '저장');
+      save.onclick = function () {
+        err.textContent = '';
+        var items = [];
+        for (var l in rows) {
+          var r = rows[l];
+          var v = tidy(r.ta.value);
+          if (!v) {
+            err.textContent = (LANGNAME[l] || l) + ' 칸이 비어 있습니다.';
+            return;
+          }
+          if (v === tidy(r.original)) {
+            // 원문과 같아졌다 → 저장된 수정본이 있으면 지운다(되돌리기와 같은 뜻).
+            if (r.current != null) items.push({ key: r.key, value: null });
+          } else if (v !== tidy(r.current)) {
+            items.push({ key: r.key, value: v });
+          }
+        }
+        if (!items.length) {
           m.back.remove();
-        })
-        .catch(function (e) {
-          err.textContent = e.message;
-          save.disabled = false;
-        });
-    };
+          return;
+        }
+        save.disabled = true;
+        post('/api/text', { items: items })
+          .then(function () {
+            // 되돌린 자리가 있으면 원문이 무엇이었는지 화면이 모른다 — 다시 받아 온다.
+            if (
+              items.some(function (i) {
+                return i.value == null;
+              })
+            ) {
+              location.reload();
+              return;
+            }
+            var mine = tidy(rows[myLang].ta.value);
+            var all = document.querySelectorAll('[data-t="' + key.replace(/"/g, '\\"') + '"]');
+            for (var i = 0; i < all.length; i++) all[i].textContent = mine;
+            m.back.remove();
+          })
+          .catch(function (e) {
+            err.textContent = e.message;
+            save.disabled = false;
+          });
+      };
+      row.appendChild(save);
 
-    var back = el('button', null, '원문으로 되돌리기');
-    back.onclick = function () {
-      err.textContent = '';
-      back.disabled = true;
-      post('/api/text', { key: key, value: null })
-        .then(function () {
-          location.reload(); // 원문이 무엇이었는지는 화면이 모른다. 다시 받아 온다
-        })
-        .catch(function (e) {
-          err.textContent = e.message;
-          back.disabled = false;
-        });
-    };
+      var cancel = el('button', null, '취소');
+      cancel.onclick = function () {
+        m.back.remove();
+      };
+      row.appendChild(cancel);
 
-    var cancel = el('button', null, '취소');
-    cancel.onclick = function () {
-      m.back.remove();
-    };
+      row.appendChild(el('span', 'sp'));
 
-    row.appendChild(save);
-    row.appendChild(cancel);
-    row.appendChild(el('span', 'sp'));
-    row.appendChild(back);
-    m.box.appendChild(row);
-    m.box.appendChild(err);
-    ta.focus();
+      var back = el('button', null, '전부 원문으로');
+      back.onclick = function () {
+        err.textContent = '';
+        back.disabled = true;
+        var items = [];
+        for (var l in rows) if (rows[l].current != null) items.push({ key: rows[l].key, value: null });
+        if (!items.length) {
+          m.back.remove();
+          return;
+        }
+        post('/api/text', { items: items })
+          .then(function () {
+            location.reload();
+          })
+          .catch(function (e) {
+            err.textContent = e.message;
+            back.disabled = false;
+          });
+      };
+      row.appendChild(back);
+
+      return row;
+    }
   }
 
   // ---------- 사람 관리 ----------
