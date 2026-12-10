@@ -73,7 +73,11 @@ function header(t, cur, base, lang, relPath) {
 // 푸터 (레드팀 14): 워드마크 + Since 2006 / 메뉴 / 회사정보 한두 줄 / 언어 링크
 function footer(t, base, lang, relPath) {
   const f = t.footer;
-  const item = (k, v) => `<span><em>${esc(k)}</em> ${esc(v)}</span>`;
+  // 값을 span 으로 한 겹 감싼다. 감싸는 태그가 없으면 tagTexts 가 번호를 붙일 자리가 없어
+  // 주소·전화번호 같은 것을 고칠 수 없다(이름표인 <em>상호</em> 만 고쳐졌다).
+  // 모양은 그대로다 — 구분선을 그리는 `.f-info span + span::before` 는 형제 span 에만
+  // 걸리는데, 이 span 은 <em> 뒤에 오는 첫 자식이라 해당되지 않는다.
+  const item = (k, v) => `<span><em>${esc(k)}</em> <span>${esc(v)}</span></span>`;
   const links = PAGES.filter(p => p.nav).map(p => `<li><a href="${base}${lang}/${p.file}.html">${esc(t.nav[p.nav])}</a></li>`).join('');
   const langs = LANGS.map(l => `<a href="${base}${l}/${relPath}.html" hreflang="${I18N[l].htmlLang}" lang="${I18N[l].htmlLang}" data-set-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(I18N[l].label)}</a>`).join('');
   return `<footer class="site-footer">

@@ -138,12 +138,25 @@
 
   // ---------- 문구 고치기 ----------
 
+  var LANGNAME = { ko: '한국어', ja: '日本語', zh: '中文', en: 'English' };
+
   function editor(node) {
     var key = node.getAttribute('data-t');
+    var part = key.split(':');
     var m = modal('문구 고치기');
-    var common = key.indexOf(':_:') > -1;
 
-    m.box.appendChild(el('p', 'key', key + (common ? '   (머리말·꼬리말 — 모든 쪽이 함께 바뀝니다)' : '')));
+    // 어디까지 바뀌는지 미리 알려 준다. 전화번호를 한국어판에서만 고치고
+    // 영·중·일판에 옛 번호가 남는 사고가 가장 흔하다.
+    var note = el('p', 'key');
+    note.appendChild(
+      document.createTextNode(
+        (part[1] === '_' ? '머리말·꼬리말 — 24쪽이 함께 바뀝니다' : '이 쪽에서만 바뀝니다') +
+          ' · ' + (LANGNAME[part[0]] || part[0]) + '판만 (다른 언어는 각각 고쳐야 합니다)'
+      )
+    );
+    note.appendChild(el('br'));
+    note.appendChild(document.createTextNode(key));
+    m.box.appendChild(note);
 
     var ta = el('textarea');
     ta.value = node.textContent;
