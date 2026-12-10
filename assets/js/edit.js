@@ -73,6 +73,20 @@
     document.head.appendChild(el('style', null, css));
   }
 
+  // 꼬리말 맨 아랫줄의 〈관리자〉 입구. 평소에는 미들웨어가 넣어 주지만,
+  // 쿠키는 남았는데 로그인이 풀린 때(다른 기기에서 로그인했거나 하루가 지났다)에는
+  // 미들웨어가 '로그인한 사람'으로 보고 빼버린다 — 그 자리를 여기서 메운다.
+  function adminLink() {
+    var bottom = document.querySelector('.f-bottom');
+    if (!bottom || bottom.querySelector('.f-admin')) return;
+    var span = el('span', 'f-admin');
+    var a = el('a', null, '관리자');
+    a.href = '/api/auth/kakao/login?next=' + encodeURIComponent(location.pathname + location.search);
+    a.rel = 'nofollow';
+    span.appendChild(a);
+    bottom.appendChild(span);
+  }
+
   // ---------- 아래 띠 ----------
 
   function bar() {
@@ -392,7 +406,12 @@
     })
     .then(function (d) {
       me = d.user;
-      if (!me) return; // 쿠키는 남았는데 로그인이 풀린 경우 — 조용히 아무것도 하지 않는다
+      if (!me) {
+        // 쿠키는 남았는데 로그인이 풀렸다. 들어갈 길을 되돌려 놓는다.
+        style();
+        adminLink();
+        return;
+      }
       style();
       if (me.canEdit || me.isAdmin) {
         bar();
