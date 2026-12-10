@@ -7,10 +7,13 @@
 import { exchangeCode, fetchProfile } from '../../../../lib/kakao.js';
 import {
   createSession,
+  destroyAllSessions,
   sessionCookie,
+  deviceCookie,
   clearCookie,
   readCookie,
   sweepExpired,
+  DEVICE_COOKIE,
 } from '../../../../lib/auth.js';
 
 const STATE_COOKIE = 'dss_oauth';
@@ -93,14 +96,20 @@ export async function onRequestGet({ request, env }) {
     .bind(profile.kakaoId, profile.nickname)
     .run();
 
+  // 한 곳에서만 로그인되게 한다. 새로 들어오면 그 사람의 기존 로그인을 전부 끊는다 —
+  // 먼저 쓰던 기기는 다음 클릭부터 막힌다(세션을 DB 에서 읽으므로 즉시 반영된다).
+  await destroyAllSessions(env.DB, profile.kakaoId);
+
   const sessionId = await createSession(env.DB, profile.kakaoId);
   sweepExpired(env.DB).catch(() => {}); // 청소는 실패해도 로그인을 막지 않는다
 
-  // Set-Cookie 는 두 장이다(세션 발급 + 임시 state 삭제).
-  // 객체로 한 번에 넘기면 뒤의 것이 앞의 것을 덮으므로 append 로 각각 붙인다.
+  // Set-Cookie 를 여러 장 보낸다. 객체로 한 번에 넘기면 뒤의 것이 앞의 것을 덮으므로
+  // append 로 각각 붙인다.
   const headers = new Headers({ Location: next, 'Cache-Control': 'no-store' });
   headers.append('Set-Cookie', sessionCookie(sessionId, url.origin));
   headers.append('Set-Cookie', drop);
+  // 이 기기에 '전에 로그인한 적 있다'는 표식을 남긴다. 다음부터는 카카오에 다시 묻지 않는다.
+  if (!readCookie(request, DEVICE_COOKIE)) headers.append('Set-Cookie', deviceCookie(url.origin));
 
   return new Response(null, { status: 302, headers });
 }
