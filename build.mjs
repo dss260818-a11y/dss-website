@@ -420,7 +420,17 @@ function copyDir(from, to) {
 fs.rmSync(DIST, { recursive: true, force: true });
 copyDir(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
 // 디자인 시안 등 검토용 페이지 (사이트 메뉴에는 연결되지 않음) → dist/preview/
-if (fs.existsSync(path.join(SRC, 'preview'))) copyDir(path.join(SRC, 'preview'), path.join(DIST, 'preview'));
+//
+// 인터넷 배포에는 넣지 않는다. 메뉴에 링크가 없을 뿐 주소를 치면 누구나 열 수 있었고,
+// 레드팀 검토표('고칠 부분')와 채택되지 않은 시안이 손님에게 그대로 보였다.
+// 회사 얼굴인 사이트에 둘 것이 아니다.
+//
+// 내 PC 미리보기(node serve.mjs)에서는 그대로 둔다 — 검토하던 길까지 막을 이유는 없다.
+// Cloudflare 빌드에는 CF_PAGES 가 설정돼 있어 그것으로 가른다.
+const DEPLOYING = !!process.env.CF_PAGES;
+if (!DEPLOYING && fs.existsSync(path.join(SRC, 'preview'))) {
+  copyDir(path.join(SRC, 'preview'), path.join(DIST, 'preview'));
+}
 let count = 0;
 for (const lang of LANGS) {
   const t = I18N[lang];
