@@ -81,9 +81,11 @@ async function viaLLM(env, text, to) {
       { role: 'user', content: text },
     ],
     stream: true,
-    // 이 모델은 답하기 전에 '궁리'를 먼저 토해낸다. 그 궁리도 이 한도를 함께 쓴다.
-    // 2000 으로 두었더니 짧은 글은 됐지만 긴 글은 궁리만으로 다 써버려 답이 비었다.
-    max_tokens: 8000,
+    // 궁리를 끈다. 이 모델은 답하기 전에 '궁리'를 먼저 토해내는데, 그 궁리가
+    // max_tokens 를 함께 써서 긴 글에서는 정작 번역문이 비어 돌아왔다(로그로 확인).
+    // 번역에 궁리는 필요 없다. 끄면 빈 응답도, 40초씩 걸리던 것도 함께 풀린다.
+    chat_template_kwargs: { enable_thinking: false },
+    max_tokens: 4000,
     temperature: 0.2, // 번역은 부를 때마다 답이 달라지지 않는 편이 낫다
   });
   const raw = await readStream(stream);
