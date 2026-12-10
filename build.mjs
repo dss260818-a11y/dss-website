@@ -334,6 +334,18 @@ ${markTBD(footer(t, base, lang, relPath), t)}
 `;
 }
 
+// ---------- 없는 페이지(404) ----------
+// Cloudflare Pages 는 요청 경로에서 가장 가까운 404.html 을 찾아 404 상태로 돌려준다.
+// 이 파일이 없으면 루트 index.html 을 200 으로 내주기 때문에, 오타 주소가 전부
+// '정상 페이지'가 되어 검색엔진에 그대로 색인된다. (Render 에서는 404 가 나왔다)
+const NOT_FOUND = {
+  ko: { title: '페이지를 찾을 수 없습니다', lead: '주소가 바뀌었거나 삭제된 페이지입니다.', home: '홈으로' },
+  ja: { title: 'ページが見つかりません', lead: 'アドレスが変更されたか、削除されたページです。', home: 'ホームへ' },
+  zh: { title: '找不到页面', lead: '该页面可能已移动或被删除。', home: '返回首页' },
+  en: { title: 'Page not found', lead: 'This page may have moved or been removed.', home: 'Go to home' },
+};
+const notFound = (lang) => NOT_FOUND[lang] ?? NOT_FOUND[DEFAULT_LANG];
+
 // 페이지 파일 첫 줄: <!-- title: ... | desc: ... -->
 function parsePage(src) {
   const m = src.match(/^<!--\s*title:\s*(.*?)\s*\|\s*desc:\s*(.*?)\s*-->\s*/);
@@ -370,6 +382,20 @@ for (const lang of LANGS) {
       page({ t, lang, relPath: 'careers/' + c.id, title: `${title} | ${t.nav.careers} | DSS`, desc: title, body: renderCareerDetail(c, t, lang), depth: 2, cur: 'careers' }));
     count++;
   }
+  // 언어별 404. /ko/없는주소 는 dist/ko/404.html 이 받는다.
+  // count 에는 넣지 않는다 — 메뉴로 갈 수 있는 쪽수가 아니다.
+  const nf = notFound(lang);
+  fs.writeFileSync(path.join(out, '404.html'), page({
+    t, lang, relPath: '404', title: `${nf.title} | DSS`, desc: nf.lead, depth: 1, cur: '404',
+    body: `<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">404</p>
+    <h1 class="sec-title">${esc(nf.title)}</h1>
+    <p class="sec-lead">${esc(nf.lead)}</p>
+    <p class="more-link"><a href="index.html">${esc(nf.home)} →</a></p>
+  </div>
+</section>`,
+  }));
 }
 
 // 루트: 사용자가 고른 언어(저장값) → 브라우저 언어 → 기본 언어 순으로 이동
@@ -389,4 +415,29 @@ fs.writeFileSync(path.join(DIST, 'index.html'), `<!doctype html>
 <noscript><meta http-equiv="refresh" content="0; url=${DEFAULT_LANG}/index.html"></noscript>
 </head><body><a href="${DEFAULT_LANG}/index.html">DSS</a></body></html>
 `);
-console.log(`built ${count} pages → dist/ (langs: ${LANGS.join(', ')})`);
+// 루트 404 — 언어 폴더 밖의 없는 주소(예: /foo, /api/오타)가 여기로 온다.
+// 어느 깊이에서 열릴지 모르므로 링크를 절대경로로 쓴다. 상대경로였다면
+// /a/b/c 같은 주소에서 /a/b/ko/... 를 가리켜 깨진다.
+// 어느 언어를 보여줄지도 알 수 없으므로 넷을 나란히 둔다.
+fs.writeFileSync(path.join(DIST, '404.html'), `<!doctype html>
+<html lang="${I18N[DEFAULT_LANG].htmlLang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(notFound(DEFAULT_LANG).title)} | DSS</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body data-page="404">
+<main id="main">
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">404</p>
+${LANGS.map(l => `      <p class="sec-lead"><strong>${esc(notFound(l).title)}</strong> &nbsp;<a href="/${l}/index.html">${esc(notFound(l).home)} →</a></p>`).join('\n')}
+    </div>
+  </section>
+</main>
+</body>
+</html>
+`);
+console.log(`built ${count} pages + 404 → dist/ (langs: ${LANGS.join(', ')})`);
