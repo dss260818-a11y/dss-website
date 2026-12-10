@@ -92,8 +92,11 @@ async function one(env, text, from, lang) {
     try {
       const v = await viaLLM(env, text, lang);
       if (v) return [lang, v];
-    } catch {
-      // 아래 m2m100 으로 내려간다
+      // 빈 결과도 실패다. 왜 비었는지 알아야 고칠 수 있다.
+      console.log('[zh] 대화형 모델이 빈 결과를 돌려줌');
+    } catch (e) {
+      // 폴백이 까닭을 삼키지 않도록 남긴다 (실시간 로그에서 본다).
+      console.log('[zh] 대화형 모델 실패:', String(e?.name || ''), String(e?.message || e).slice(0, 300));
     }
   }
   return [lang, await viaM2M(env, text, from, lang)];
