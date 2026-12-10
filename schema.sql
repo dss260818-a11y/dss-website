@@ -29,3 +29,17 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_kakao   ON sessions(kakao_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+
+-- 고친 문구.
+--   key 는 build.mjs 가 붙인 번호 그대로다.
+--     ko:about:xK9d2abcDe   그 쪽에서만 바뀐다
+--     ko:_:xK9d2abcDe       머리말·꼬리말. 쪽 이름이 없어 24쪽이 한꺼번에 바뀐다
+--   원문은 여기 담지 않는다. 원문이 바뀌면 해시가 달라져 이 줄이 자연히 쓰이지 않게 되고,
+--   화면에는 동료가 고친 새 원문이 나온다. 그게 맞는 동작이다.
+--   PRIMARY KEY 가 'ko:about:%' 같은 앞글자 검색을 받아 주므로 따로 색인을 두지 않는다.
+CREATE TABLE IF NOT EXISTS text_overrides (
+  key         TEXT PRIMARY KEY,
+  value       TEXT NOT NULL,
+  updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_by  TEXT                       -- 고친 사람의 kakao_id
+);
