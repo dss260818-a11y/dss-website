@@ -17,7 +17,13 @@
 
 import { currentUser, canEdit, sameOrigin, json, fail } from '../../lib/auth.js';
 
-const MODEL = '@cf/qwen/qwen3.8-27b';
+// Z.ai(중국 智谱AI)의 빠른 다국어 모델. 중국어 간체가 기본이고 지시를 따른다.
+//
+// Qwen 3.8 27B 을 먼저 썼다가 물렸다. 번역 품질과 무관하게, 답하는 데 12초가 걸려
+// Cloudflare 게이트웨이가 먼저 끊고 502 를 내보냈다(로그: wallTime 12176, cpuTime 6,
+// exceptions 없음, outcome ok). 예외가 아니라서 try/catch 로는 잡히지도 않는다.
+// 추론 단계를 거치는 큰 모델은 이 자리에 맞지 않는다 — '빠른' 모델이어야 한다.
+const MODEL = '@cf/zai-org/glm-4.7-flash';
 
 const TARGET = {
   ko: '한국어 (기업 홈페이지 문어체)',
@@ -77,10 +83,8 @@ export async function onRequestPost({ request, env }) {
         { role: 'system', content: systemFor(lang) },
         { role: 'user', content: text },
       ],
-      // 이 모델은 추론 단계가 기본 xhigh 다. 번역에 궁리는 필요 없고,
-      // 그대로 두면 한 번 부를 때마다 생각에만 토큰을 한참 쓴다.
-      reasoning_effort: 'low',
-      max_tokens: 4000,
+      max_tokens: 2000,
+      temperature: 0.2, // 번역은 매번 같은 답이 나오는 편이 낫다
     });
     return [lang, clean(r?.response ?? r?.result?.response)];
   };
