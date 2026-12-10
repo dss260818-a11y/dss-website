@@ -24,6 +24,17 @@ export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   if (url.pathname.startsWith('/api/')) return next();
 
+  // 검토용 시안(레드팀 검토표·채택되지 않은 디자인안)은 손님에게 보일 것이 아니다.
+  // build.mjs 가 배포에서 빼긴 했지만, 그것만으로는 부족했다 — 중간 캐시에 남은 사본이
+  // 이레(s-maxage=604800) 동안 계속 나갔고 캐시를 비워도 사라지지 않았다.
+  // 여기는 캐시보다 앞이라 확실히 끊긴다. 내 PC 미리보기에는 그대로 있다.
+  if (url.pathname === '/preview' || url.pathname.startsWith('/preview/')) {
+    return new Response('Not Found', {
+      status: 404,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }
+
   const res = await next();
   if (!(res.headers.get('Content-Type') || '').includes('text/html')) return res;
 
