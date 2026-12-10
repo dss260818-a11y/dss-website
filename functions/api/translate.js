@@ -1,18 +1,53 @@
 // POST /api/translate   { text, from: 'ko', to: ['ja','zh','en'] }
-//   Cloudflare Workers AI 의 m2m100 으로 옮긴다. 같은 계정 안에서 도는 무료 모델이다.
+//   Cloudflare Workers AI 의 Qwen 으로 옮긴다. 같은 계정 안에서 돈다.
 //
-// 번역은 '초안'이다. 결과는 곧바로 저장하지 않고 고치는 창에 채워 넣을 뿐이고,
-// 사람이 보고 손본 뒤에야 저장된다. 전문 용어(RF Generator, Matching Box 등)는
-// 이 모델이 종종 엉뚱하게 옮기므로 그 확인 단계가 꼭 필요하다.
+// 왜 m2m100 에서 옮겨왔나:
+//   번역 전용 모델이라 빠르고 공짜였지만 중국어가 번체로 나왔다(이 사이트는 간체 zh-CN 이다).
+//   m2m100 은 중국어를 'chinese' 하나로만 다뤄 간체를 지정할 방법이 없고,
+//   "제품명은 그대로 두라" 같은 지시도 줄 수 없다.
+//   Qwen 은 Alibaba 가 만든 모델이라 간체가 기본이고 지시를 알아듣는다.
+//
+// 왜 언어마다 따로 부르나:
+//   한 번에 셋을 JSON 으로 받으면 모델이 형식을 한 번만 어겨도 전부 날아간다.
+//   따로 부르면 받는 것이 '옮긴 문장' 하나뿐이라 깨질 자리가 없고,
+//   한 언어가 실패해도 나머지는 살아남는다.
+//
+// 번역은 '초안'이다. 결과는 저장하지 않고 고치는 창에 채워 넣을 뿐이고,
+// 사람이 보고 손본 뒤에야 저장된다.
 
 import { currentUser, canEdit, sameOrigin, json, fail } from '../../lib/auth.js';
 
-const MODEL = '@cf/meta/m2m100-1.2b';
+const MODEL = '@cf/qwen/qwen3.8-27b';
 
-// m2m100 은 언어를 이름으로 받는다.
-const NAME = { ko: 'korean', ja: 'japanese', zh: 'chinese', en: 'english' };
+const TARGET = {
+  ko: '한국어 (기업 홈페이지 문어체)',
+  ja: '日本語 (企業ホームページの丁寧体「です・ます」)',
+  zh: '简体中文 (반드시 간체자. 번체자를 쓰지 말 것)',
+  en: 'English (concise corporate prose)',
+};
 
 const MAX_LEN = 4000;
+
+function systemFor(lang) {
+  return `당신은 번역기입니다. 사용자가 보낸 문장을 ${TARGET[lang]}로 옮기고, 옮긴 문장만 출력합니다.
+
+반드시 지킬 것:
+- 옮긴 문장 외에는 아무것도 쓰지 않습니다. 설명, 따옴표, 머리말, 꼬리말을 붙이지 않습니다.
+- 제품명과 브랜드명은 영문 그대로 둡니다: RF Generator, Matching Box, Cryocooler, Gate Valve, RF/DC Power Supply, KYOSAN, SUZUKI, SEJIN, DSS
+- 숫자, 전화번호, 주소의 번지, 사업자등록번호, 연도, 모델번호는 손대지 않습니다.
+- 한국 RF/DC 전원장비 회사의 공개 홈페이지 문구입니다. 기업 소개문의 격식을 지키고, 없는 말을 보태거나 있는 말을 빼지 않습니다.${
+    lang === 'zh' ? '\n- 중국어는 반드시 간체(简体)로 씁니다. 번체(繁體)는 절대 쓰지 않습니다.' : ''
+  }`;
+}
+
+// 모델이 그래도 군더더기를 붙이는 경우가 있다. 흔한 몇 가지만 걷어낸다.
+function clean(s) {
+  let v = String(s || '').trim();
+  v = v.replace(/^```[a-z]*\s*/i, '').replace(/\s*```$/, '');           // 코드 울타리
+  v = v.replace(/^(번역|翻译|翻譯|Translation|訳)\s*[:：]\s*/i, '');      // "번역:" 머리말
+  v = v.replace(/^["'「『“]\s*/, '').replace(/\s*["'」』”]$/, '');        // 통째로 감싼 따옴표
+  return v.replace(/\s+/g, ' ').trim();
+}
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return fail(500, '데이터베이스가 연결되지 않았습니다.');
@@ -25,22 +60,26 @@ export async function onRequestPost({ request, env }) {
 
   const body = await request.json().catch(() => null);
   const text = typeof body?.text === 'string' ? body.text.replace(/\s+/g, ' ').trim() : '';
-  const from = NAME[body?.from] ? body.from : null;
-  const to = Array.isArray(body?.to) ? body.to.filter((l) => NAME[l] && l !== from) : [];
+  const from = TARGET[body?.from] ? body.from : null;
+  const to = Array.isArray(body?.to) ? [...new Set(body.to.filter((l) => TARGET[l] && l !== from))] : [];
 
   if (!text) return fail(400, '옮길 글이 없습니다.');
   if (text.length > MAX_LEN) return fail(400, `글이 너무 깁니다 (${MAX_LEN}자까지).`);
   if (!from) return fail(400, '어느 말에서 옮길지 알 수 없습니다.');
   if (!to.length) return fail(400, '어느 말로 옮길지 알 수 없습니다.');
 
-  // 세 언어를 동시에 부른다. 하나가 실패해도 나머지는 살린다 —
-  // 셋 다 받아야만 쓸 수 있게 만들면, 한 번 실패할 때 아무것도 못 하게 된다.
   const settled = await Promise.allSettled(
     to.map((lang) =>
-      env.AI.run(MODEL, { text, source_lang: NAME[from], target_lang: NAME[lang] }).then((r) => [
-        lang,
-        (r?.translated_text ?? '').trim(),
-      ])
+      env.AI.run(MODEL, {
+        messages: [
+          { role: 'system', content: systemFor(lang) },
+          { role: 'user', content: text },
+        ],
+        // 이 모델은 추론 단계가 기본 xhigh 다. 번역에 궁리는 필요 없고,
+        // 그대로 두면 한 번 부를 때마다 생각에만 토큰을 한참 쓴다.
+        reasoning_effort: 'low',
+        max_tokens: 4000,
+      }).then((r) => [lang, clean(r?.response ?? r?.result?.response)])
     )
   );
 
