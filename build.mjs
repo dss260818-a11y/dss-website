@@ -512,6 +512,16 @@ for (const [p, byLang] of Object.entries(textmap)) {
 }
 fs.writeFileSync(path.join(DIST, 'textmap.json'), JSON.stringify({ langs: LANGS, pages: textmap }));
 
+// Cloudflare Pages 는 _headers 파일로 정적 파일의 머리말을 정한다.
+// 편집 도구는 앞으로도 자주 고치는데 파일 이름이 고정이라, 그냥 두면 브라우저가
+// 옛 판을 네 시간 동안 붙들고 있어 고친 것이 반영되지 않는다.
+// no-cache 는 '받지 말라'가 아니라 '쓰기 전에 물어보라'다 — 안 바뀌었으면 304 로 끝난다.
+// (미들웨어에서 바꿔 봤지만 Pages 가 그 뒤에 자기 값으로 덮어썼다.)
+fs.writeFileSync(
+  path.join(DIST, '_headers'),
+  `/assets/js/edit.js\n  Cache-Control: no-cache\n`
+);
+
 console.log(
   `built ${count} pages + 404 → dist/ (langs: ${LANGS.join(', ')}), 고칠 수 있는 문구 ${tagged}개` +
     (dropped ? `, 짝이 안 맞아 제외한 쪽 ${dropped}개` : '')

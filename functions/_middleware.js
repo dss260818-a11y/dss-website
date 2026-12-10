@@ -24,15 +24,10 @@ export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   if (url.pathname.startsWith('/api/')) return next();
 
-  // 편집 도구는 앞으로도 자주 고친다. 파일 이름이 고정이라 그냥 두면 브라우저가
-  // 옛 판을 붙들고 있어, 고친 것이 아무리 배포돼도 쓰는 사람 화면에는 반영되지 않는다.
-  // no-cache 는 '받지 말라'가 아니라 '쓰기 전에 물어보라'다 — 안 바뀌었으면 304 라 빠르다.
-  if (url.pathname === '/assets/js/edit.js') {
-    const asset = await next();
-    const h = new Headers(asset.headers);
-    h.set('Cache-Control', 'no-cache');
-    return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers: h });
-  }
+  // 편집 도구(assets/js/edit.js)의 캐시는 여기서 다루지 않는다.
+  // 여기서 Cache-Control 을 바꿔 봤지만 Pages 가 뒤에서 자기 값으로 덮어썼다
+  // (캐시를 우회해도 max-age=14400 이 그대로 나왔다).
+  // 정적 파일의 머리말은 dist/_headers 로 정한다 — build.mjs 가 굽는다.
 
   const res = await next();
   if (!(res.headers.get('Content-Type') || '').includes('text/html')) return res;
