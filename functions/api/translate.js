@@ -1,24 +1,28 @@
 // POST /api/translate   { text, from: 'ko', to: ['ja','zh','en'] }
 //
-// 언어마다 다른 길을 쓴다.
-//   일본어·영어 → m2m100 (번역 전용). 빠르고 가볍고(한 번에 5 뉴런 남짓) 결과도 쓸 만했다.
-//   중국어      → GLM Flash (대화형). m2m100 이 중국어를 번체로 내놓는데, 이 사이트는
-//                 간체(zh-CN)다. m2m100 은 중국어를 'chinese' 하나로만 다뤄 간체를
-//                 지정할 길이 없다. "반드시 간체로" 라고 이를 수 있는 쪽이 대화형 모델뿐이다.
+// Cloudflare Workers AI 의 m2m100(번역 전용)으로 옮긴다. 같은 계정 안에서 돌고
+// 한 번에 5 뉴런 남짓으로 가볍다. 일본어·영어 결과는 쓸 만했다.
 //
-// 대화형 모델은 stream: true 로 부른다. 그냥 부르면 모델이 돌고 뉴런까지 쓰는데도
-// 응답이 502 로 돌아왔다(Worker 로그는 outcome ok, exceptions 없음).
-// Cloudflare 공식 예제가 전부 스트리밍인 것이 단서였다.
+// 중국어만 한 단계를 더 거친다. m2m100 은 중국어를 'chinese' 하나로만 다뤄
+// 간체를 지정할 길이 없고 번체를 내놓는데, 이 사이트의 중국어판은 간체(zh-CN)다.
+// 받은 글을 번체→간체로 바꿔서 돌려준다 (lib/zh-simplify.js).
 //
-// 중국어가 실패하면 m2m100 으로라도 내려받는다. 번체가 나오지만, 사람이 손볼 바탕은 된다.
+// 대화형 모델(Qwen 3.8 27B, GLM 4.7 Flash)로 "간체로 써라"고 이르는 길을 먼저
+// 시도했다가 접었다. 짧은 문장은 됐지만 긴 문장에서 빈 응답이 돌아왔고
+// (궁리가 max_tokens 를 다 써버렸다. enable_thinking: false 로 속도는 42초→6초가
+// 됐지만 빈 응답은 남았다), 그 사이 한 번 부를 때마다 수백 뉴런이 나갔다.
+// 글자 변환은 실패할 자리가 없고 즉시 끝난다.
+//
+// 남는 한계: 글자는 간체가 되지만 어휘·어순의 어색함은 그대로다
+// ('全區進行' → '全区进行'). 그래서 사람이 보고 손보는 단계를 그대로 둔다.
 //
 // 번역은 '초안'이다. 결과는 저장하지 않고 고치는 창에 채워 넣을 뿐이고,
 // 사람이 보고 손본 뒤에야 저장된다.
 
 import { currentUser, canEdit, sameOrigin, json, fail } from '../../lib/auth.js';
+import { toSimplified } from '../../lib/zh-simplify.js';
 
 const M2M = '@cf/meta/m2m100-1.2b';
-const LLM = '@cf/zai-org/glm-4.7-flash';
 
 // m2m100 은 언어를 이름으로 받는다.
 const M2M_NAME = { ko: 'korean', ja: 'japanese', zh: 'chinese', en: 'english' };
@@ -26,16 +30,7 @@ const LABEL = { ko: '한국어', ja: '일본어', zh: '중국어', en: '영어' 
 
 const MAX_LEN = 4000;
 
-const ZH_SYSTEM = `당신은 번역기입니다. 사용자가 보낸 문장을 중국어로 옮기고, 옮긴 문장만 출력합니다.
-
-반드시 지킬 것:
-- 반드시 간체자(简体)로 씁니다. 번체자(繁體)는 절대 쓰지 않습니다.
-- 옮긴 문장 외에는 아무것도 쓰지 않습니다. 설명, 따옴표, 머리말을 붙이지 않습니다.
-- 제품명과 브랜드명은 영문 그대로 둡니다: RF Generator, Matching Box, Cryocooler, Gate Valve, RF/DC Power Supply, KYOSAN, SUZUKI, SEJIN, DSS
-- 숫자, 전화번호, 주소의 번지, 사업자등록번호, 연도, 모델번호는 손대지 않습니다.
-- 한국 RF/DC 전원장비 회사의 공개 홈페이지 문구입니다. 기업 소개문의 격식을 지키고, 없는 말을 보태거나 있는 말을 빼지 않습니다.`;
-
-// 모델이 그래도 군더더기를 붙이는 경우가 있다. 흔한 몇 가지만 걷어낸다.
+// 모델이 군더더기를 붙이는 경우가 있다. 흔한 몇 가지만 걷어낸다.
 function clean(s) {
   let v = String(s || '').trim();
   v = v.replace(/^```[a-z]*\s*/i, '').replace(/\s*```$/, '');          // 코드 울타리
@@ -44,69 +39,10 @@ function clean(s) {
   return v.replace(/\s+/g, ' ').trim();
 }
 
-// 스트리밍 응답(SSE)을 모아 한 덩어리 글로 만든다.
-async function readStream(stream) {
-  const reader = stream.getReader();
-  const dec = new TextDecoder();
-  let buf = '';
-  let out = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    const lines = buf.split('\n');
-    buf = lines.pop() ?? ''; // 잘린 마지막 줄은 다음 조각과 붙여 읽는다
-    for (const line of lines) {
-      const s = line.trim();
-      if (!s.startsWith('data:')) continue;
-      const d = s.slice(5).trim();
-      if (!d || d === '[DONE]') continue;
-      try {
-        out += JSON.parse(d).response ?? '';
-      } catch {
-        // 조각이 아직 온전한 JSON 이 아닐 수 있다. 그런 줄은 흘려보낸다.
-      }
-    }
-  }
-  return out;
-}
-
-const viaM2M = async (env, text, from, to) =>
-  clean((await env.AI.run(M2M, { text, source_lang: M2M_NAME[from], target_lang: M2M_NAME[to] }))?.translated_text);
-
-async function viaLLM(env, text, to) {
-  const stream = await env.AI.run(LLM, {
-    messages: [
-      { role: 'system', content: to === 'zh' ? ZH_SYSTEM : '' },
-      { role: 'user', content: text },
-    ],
-    stream: true,
-    // 궁리를 끈다. 이 모델은 답하기 전에 '궁리'를 먼저 토해내는데, 그 궁리가
-    // max_tokens 를 함께 써서 긴 글에서는 정작 번역문이 비어 돌아왔다(로그로 확인).
-    // 번역에 궁리는 필요 없다. 끄면 빈 응답도, 40초씩 걸리던 것도 함께 풀린다.
-    chat_template_kwargs: { enable_thinking: false },
-    max_tokens: 4000,
-    temperature: 0.2, // 번역은 부를 때마다 답이 달라지지 않는 편이 낫다
-  });
-  const raw = await readStream(stream);
-  const v = clean(raw);
-  if (!v) console.log('[zh] 스트림은 받았으나 쓸 글이 없다. 받은 길이:', raw.length);
-  return v;
-}
-
 async function one(env, text, from, lang) {
-  if (lang === 'zh') {
-    try {
-      const v = await viaLLM(env, text, lang);
-      if (v) return [lang, v];
-      // 빈 결과도 실패다. 왜 비었는지 알아야 고칠 수 있다.
-      console.log('[zh] 대화형 모델이 빈 결과를 돌려줌');
-    } catch (e) {
-      // 폴백이 까닭을 삼키지 않도록 남긴다 (실시간 로그에서 본다).
-      console.log('[zh] 대화형 모델 실패:', String(e?.name || ''), String(e?.message || e).slice(0, 300));
-    }
-  }
-  return [lang, await viaM2M(env, text, from, lang)];
+  const r = await env.AI.run(M2M, { text, source_lang: M2M_NAME[from], target_lang: M2M_NAME[lang] });
+  const v = clean(r?.translated_text);
+  return [lang, lang === 'zh' ? toSimplified(v) : v];
 }
 
 export async function onRequestPost({ request, env }) {
@@ -128,6 +64,7 @@ export async function onRequestPost({ request, env }) {
   if (!from) return fail(400, '어느 말에서 옮길지 알 수 없습니다.');
   if (!to.length) return fail(400, '어느 말로 옮길지 알 수 없습니다.');
 
+  // 셋을 동시에 부르되 하나가 실패해도 나머지는 살린다.
   let settled;
   try {
     settled = await Promise.allSettled(to.map((lang) => one(env, text, from, lang)));
