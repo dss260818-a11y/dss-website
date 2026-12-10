@@ -4,6 +4,7 @@
 // 데이터(src/data/*.json)의 문자열 값은 "모든 언어 공통" 문자열 또는 { "ko": …, "zh": …, "ja": …, "en": … } 객체.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -307,6 +308,37 @@ function expand(body, t, base, lang) {
       : `<div class="map-frame photo-slot"><figcaption><strong>${esc(t.ui.mapTitle)}</strong><span>${esc(t.ui.mapHelp)}</span></figcaption></div>`));
 }
 
+// ---------- 문구마다 번호 붙이기 ----------
+// 로그인한 편집자가 문구를 고칠 수 있도록, 글자만 들어 있는 요소에 보이지 않는 번호를 단다.
+//
+// 번호는 '원문 그 자체'에서 뽑는다(해시). src/pages/*.html 에 번호를 적어 넣지 않으므로
+// 페이지 파일을 건드릴 일이 없다 — 이 저장소는 둘이 나눠 쓰고 있어서 그게 중요하다.
+// 순서가 바뀌어도 번호가 밀리지 않는 것도 같은 이유다.
+//
+// 대신 원문을 고치면 번호가 바뀌어 그 자리의 수정본이 자동으로 버려진다. 그게 맞는 동작이다 —
+// 한국어 원문이 바뀌었는데 예전 수정본이 남아 있는 쪽이 훨씬 나쁘다.
+//
+// 자식 태그가 섞인 문구(<h1>…<em>…</em>…</h1>)는 일부러 건너뛴다. 통째로 바꾸게 두면
+// 링크나 줄바꿈이 사라지고, 걸러내는 장치도 필요해진다. 글자만 있는 것부터 시작한다.
+const EDITABLE = 'h1|h2|h3|h4|h5|h6|p|li|dt|dd|th|td|figcaption|blockquote|a|span';
+const TAG_RE = new RegExp(`<(${EDITABLE})\\b([^>]*)>([^<>]+)</\\1>`, 'g');
+const textKey = (s) => crypto.createHash('sha1').update(s).digest('base64url').slice(0, 10);
+let tagged = 0;
+
+function tagTexts(html, scope) {
+  const used = new Map();
+  return html.replace(TAG_RE, (m, tag, attrs, text) => {
+    if (!text.trim()) return m;                    // 공백뿐
+    if (/\bdata-t=/.test(attrs)) return m;         // 이미 달렸다
+    if (/\bclass="[^"]*\btbd\b/.test(attrs)) return m; // 미확정 표시는 고칠 대상이 아니다
+    const base = textKey(text.trim());
+    const n = (used.get(base) ?? 0) + 1;           // 같은 글이 한 쪽에 여러 번 나오면 순번을 붙인다
+    used.set(base, n);
+    tagged++;
+    return `<${tag}${attrs} data-t="${scope}:${base}${n > 1 ? '-' + n : ''}">${text}</${tag}>`;
+  });
+}
+
 function page({ t, lang, relPath, title, desc, body, depth, cur }) {
   const base = '../'.repeat(depth);
   const alt = [...LANGS.map(l => `<link rel="alternate" hreflang="${I18N[l].htmlLang}" href="${base}${l}/${relPath}.html">`),
@@ -323,11 +355,11 @@ ${alt}
 <link rel="stylesheet" href="${base}assets/css/site.css">
 </head>
 <body data-page="${cur}">
-${header(t, cur, base, lang, relPath)}
+${tagTexts(header(t, cur, base, lang, relPath), `${lang}:_`)}
 <main id="main">
-${markTBD(expand(body, t, base, lang), t)}
+${tagTexts(markTBD(expand(body, t, base, lang), t), `${lang}:${relPath}`)}
 </main>
-${markTBD(footer(t, base, lang, relPath), t)}
+${tagTexts(markTBD(footer(t, base, lang, relPath), t), `${lang}:_`)}
 <script src="${base}assets/js/site.js" defer></script>
 </body>
 </html>
@@ -440,4 +472,4 @@ ${LANGS.map(l => `      <p class="sec-lead"><strong>${esc(notFound(l).title)}</s
 </body>
 </html>
 `);
-console.log(`built ${count} pages + 404 → dist/ (langs: ${LANGS.join(', ')})`);
+console.log(`built ${count} pages + 404 → dist/ (langs: ${LANGS.join(', ')}), 고칠 수 있는 문구 ${tagged}개`);
