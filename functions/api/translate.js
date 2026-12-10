@@ -68,29 +68,45 @@ export async function onRequestPost({ request, env }) {
   if (!from) return fail(400, '어느 말에서 옮길지 알 수 없습니다.');
   if (!to.length) return fail(400, '어느 말로 옮길지 알 수 없습니다.');
 
-  const settled = await Promise.allSettled(
-    to.map((lang) =>
-      env.AI.run(MODEL, {
-        messages: [
-          { role: 'system', content: systemFor(lang) },
-          { role: 'user', content: text },
-        ],
-        // 이 모델은 추론 단계가 기본 xhigh 다. 번역에 궁리는 필요 없고,
-        // 그대로 두면 한 번 부를 때마다 생각에만 토큰을 한참 쓴다.
-        reasoning_effort: 'low',
-        max_tokens: 4000,
-      }).then((r) => [lang, clean(r?.response ?? r?.result?.response)])
-    )
-  );
+  // run() 이 바로 던지는 경우(바인딩·파라미터 문제)도 있어 한 겹 더 감싼다.
+  // 여기서 새지 않아야 Pages 가 HTML 오류쪽을 내보내지 않는다 —
+  // 화면은 JSON 을 기다리고 있어서, 새는 순간 "Unexpected token '<'" 로 보인다.
+  const one = async (lang) => {
+    const r = await env.AI.run(MODEL, {
+      messages: [
+        { role: 'system', content: systemFor(lang) },
+        { role: 'user', content: text },
+      ],
+      // 이 모델은 추론 단계가 기본 xhigh 다. 번역에 궁리는 필요 없고,
+      // 그대로 두면 한 번 부를 때마다 생각에만 토큰을 한참 쓴다.
+      reasoning_effort: 'low',
+      max_tokens: 4000,
+    });
+    return [lang, clean(r?.response ?? r?.result?.response)];
+  };
+
+  let settled;
+  try {
+    settled = await Promise.allSettled(to.map(one));
+  } catch (e) {
+    return fail(502, '번역을 부르지 못했습니다: ' + String(e?.message || e).slice(0, 200));
+  }
 
   const translations = {};
   const failed = [];
+  let why = '';
   settled.forEach((s, i) => {
     if (s.status === 'fulfilled' && s.value[1]) translations[s.value[0]] = s.value[1];
-    else failed.push(to[i]);
+    else {
+      failed.push(to[i]);
+      if (!why && s.status === 'rejected') why = String(s.reason?.message || s.reason || '').slice(0, 200);
+    }
   });
 
-  if (!Object.keys(translations).length) return fail(502, '번역하지 못했습니다. 잠시 후 다시 해보세요.');
+  // 까닭을 그대로 보여 준다. 이 창은 편집자만 보고, 고치려면 무엇이 틀렸는지 알아야 한다.
+  if (!Object.keys(translations).length) {
+    return fail(502, '번역하지 못했습니다' + (why ? ': ' + why : '. 잠시 후 다시 해보세요.'));
+  }
 
-  return json({ ok: true, translations, failed });
+  return json({ ok: true, translations, failed, why: why || undefined });
 }
