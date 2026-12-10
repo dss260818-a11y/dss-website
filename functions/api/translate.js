@@ -81,10 +81,15 @@ async function viaLLM(env, text, to) {
       { role: 'user', content: text },
     ],
     stream: true,
-    max_tokens: 2000,
+    // 이 모델은 답하기 전에 '궁리'를 먼저 토해낸다. 그 궁리도 이 한도를 함께 쓴다.
+    // 2000 으로 두었더니 짧은 글은 됐지만 긴 글은 궁리만으로 다 써버려 답이 비었다.
+    max_tokens: 8000,
     temperature: 0.2, // 번역은 부를 때마다 답이 달라지지 않는 편이 낫다
   });
-  return clean(await readStream(stream));
+  const raw = await readStream(stream);
+  const v = clean(raw);
+  if (!v) console.log('[zh] 스트림은 받았으나 쓸 글이 없다. 받은 길이:', raw.length);
+  return v;
 }
 
 async function one(env, text, from, lang) {
