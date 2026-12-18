@@ -898,8 +898,8 @@ html.fp-on::-webkit-scrollbar { display: none; }
 /* 1열 = RF/DC POWER SUPPLY 와 CRYOGENIC REFRIGERATOR ETC. 를 모두 오른쪽 끝 맞춤 → ETC. 끝 = SUPPLY 끝.
    아랫줄이 더 길면 1열이 그만큼 넓어지고, 전체 덩어리가 가운데 정렬되어 화면 밖으로 넘치지 않음 */
 .eyebrow-stack > span:not(.ey-tail) { grid-column: 1; justify-self: end; white-space: nowrap; }
-.fp-hero-text h1 { font-size: clamp(20px, 1.9vw, 30px); margin-bottom: 12px; }
-.fp-hero-text .lead { font-size: clamp(13px, .9vw, 15px); color: #dce6f1; max-width: 600px; margin: 0 auto; }
+.fp-hero-text h1 { font-size: clamp(24px, 2.5vw, 38px); margin-bottom: 14px; }
+.fp-hero-text .lead { font-size: clamp(14px, 1.05vw, 16px); color: #dce6f1; max-width: 640px; margin: 0 auto; }
 .intro-logo { display: inline-block; background: #fff; padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); margin-bottom: 20px; }
 .intro-logo img { width: 190px; height: auto; }
 .scroll-cue { position: absolute; z-index: 2; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
@@ -1051,8 +1051,8 @@ html.fp-anim .fp-sec.is-active .scroll-cue.fp-item { transform: translateX(-50%)
   .intro-logo img { width: clamp(90px, calc(var(--fp-h) * .17), 170px); }
   .fp-hero-text .eyebrow { font-size: clamp(9px, calc(var(--fp-h) * .014), 13px); margin-bottom: clamp(4px, calc(var(--fp-h) * .008), 8px); }
   .eyebrow-stack { row-gap: clamp(0px, calc(var(--fp-h) * .003), 3px); }
-  .fp-hero-text h1 { font-size: clamp(15px, calc(var(--fp-h) * .029), 30px); margin-bottom: clamp(4px, calc(var(--fp-h) * .01), 10px); }
-  .fp-hero-text .lead { font-size: clamp(11px, calc(var(--fp-h) * .0155), 15px); max-width: 660px; }
+  .fp-hero-text h1 { font-size: clamp(15px, min(2.5vw, calc(var(--fp-h) * .042)), 38px); margin-bottom: clamp(4px, calc(var(--fp-h) * .01), 10px); }
+  .fp-hero-text .lead { font-size: clamp(11px, min(1.05vw, calc(var(--fp-h) * .0175)), 16px); max-width: 780px; }
   .scroll-cue { gap: clamp(3px, calc(var(--fp-h) * .008), 8px); font-size: clamp(10px, calc(var(--fp-h) * .013), 12px); bottom: clamp(10px, calc(var(--fp-h) * .02), 18px); }
   .scroll-cue i { height: clamp(14px, calc(var(--fp-h) * .04), 40px); }
 }
