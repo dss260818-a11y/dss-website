@@ -890,11 +890,9 @@ html.fp-on::-webkit-scrollbar { display: none; }
 .fp-hero .fp-shade { background: radial-gradient(ellipse 62% 48% at 50% 74%, rgba(6, 20, 38, .74), rgba(6, 20, 38, 0) 74%), linear-gradient(180deg, rgba(6, 20, 38, .1), rgba(6, 20, 38, 0) 35%, rgba(6, 20, 38, 0) 60%, rgba(6, 20, 38, .6)); }
 .fp-hero-text { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translateX(-50%); width: min(780px, 90%); text-align: center; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
 .fp-hero-text .eyebrow { margin-bottom: 10px; }
-.eyebrow-stack { display: grid; grid-template-columns: max-content max-content; justify-content: center; text-align: left; row-gap: 4px; }
-.eyebrow-stack .ey-tail { grid-column: 2; grid-row: 1; }
-.eyebrow-stack > span:not(.ey-tail) { grid-column: 1; }
-/* 한 줄 보조 문구: RF/DC Power Supply 와 같은 글자 크기·형식, 왼쪽 끝 맞춤 */
-.eyebrow-stack .ey-sub { grid-column: 1 / -1; width: 0; min-width: 100%; white-space: nowrap; }
+/* 홈 1화면 영문 문구 2줄: 윗줄 가운데, 아랫줄은 윗줄 왼쪽 끝에 맞춤 (CSS 없이도 <br> 로 2줄) */
+.eyebrow-stack { display: grid; grid-template-columns: max-content; justify-content: center; text-align: left; row-gap: 4px; }
+.eyebrow-stack br { display: none; }
 .fp-hero-text h1 { font-size: clamp(20px, 1.9vw, 30px); margin-bottom: 12px; }
 .fp-hero-text .lead { font-size: clamp(13px, .9vw, 15px); color: #dce6f1; max-width: 600px; margin: 0 auto; }
 .intro-logo { display: inline-block; background: #fff; padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); margin-bottom: 20px; }
