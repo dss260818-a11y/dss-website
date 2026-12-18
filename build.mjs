@@ -11,6 +11,11 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+// CSS·JS 주소에 내용 해시를 붙인다(?v=…). Cloudflare Pages 는 정적 파일을 브라우저에 4시간 붙들어 두게 해서,
+// 파일 이름이 그대로면 새 HTML 이 옛 CSS 와 함께 보인다. 내용이 바뀌면 주소가 바뀌어 바로 새 파일을 받는다.
+const assetVer = (rel) => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex').slice(0, 8);
+const CSS_V = assetVer('assets/css/site.css');
+const JS_V = assetVer('assets/js/site.js');
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // 언어 순서 = 헤더 언어 메뉴 순서. src/i18n + src/pages 가 모두 있는 언어만 빌드된다.
@@ -377,7 +382,7 @@ function page({ t, lang, relPath, title, desc, body, depth, cur }) {
 <meta name="description" content="${esc(desc)}">
 ${alt}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="${base}assets/css/site.css">
+<link rel="stylesheet" href="${base}assets/css/site.css?v=${CSS_V}">
 </head>
 <body data-page="${cur}">
 ${headHtml}
@@ -385,7 +390,7 @@ ${headHtml}
 ${bodyHtml}
 </main>
 ${footHtml}
-<script src="${base}assets/js/site.js" defer></script>
+<script src="${base}assets/js/site.js?v=${JS_V}" defer></script>
 </body>
 </html>
 `;
@@ -493,7 +498,7 @@ fs.writeFileSync(path.join(DIST, '404.html'), `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(notFound(DEFAULT_LANG).title)} | DSS</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=${CSS_V}">
 </head>
 <body data-page="404">
 <main id="main">
