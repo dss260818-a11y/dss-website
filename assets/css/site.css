@@ -890,8 +890,13 @@ html.fp-on::-webkit-scrollbar { display: none; }
 .fp-hero .fp-shade { background: radial-gradient(ellipse 62% 48% at 50% 74%, rgba(6, 20, 38, .74), rgba(6, 20, 38, 0) 74%), linear-gradient(180deg, rgba(6, 20, 38, .1), rgba(6, 20, 38, 0) 35%, rgba(6, 20, 38, 0) 60%, rgba(6, 20, 38, .6)); }
 .fp-hero-text { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translateX(-50%); width: min(780px, 90%); text-align: center; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
 .fp-hero-text .eyebrow { margin-bottom: 10px; }
-.fp-hero-text h1 { font-size: clamp(24px, 2.5vw, 38px); margin-bottom: 14px; }
-.fp-hero-text .lead { font-size: clamp(14px, 1.05vw, 16px); color: #dce6f1; max-width: 640px; margin: 0 auto; }
+.eyebrow-stack { display: grid; grid-template-columns: max-content max-content; justify-content: center; text-align: left; row-gap: 4px; }
+.eyebrow-stack .ey-tail { grid-column: 2; grid-row: 1; }
+.eyebrow-stack > span:not(.ey-tail) { grid-column: 1; }
+/* 한 줄 보조 문구: RF/DC Power Supply 와 같은 글자 크기·형식, 왼쪽 끝 맞춤 */
+.eyebrow-stack .ey-sub { grid-column: 1 / -1; width: 0; min-width: 100%; white-space: nowrap; }
+.fp-hero-text h1 { font-size: clamp(20px, 1.9vw, 30px); margin-bottom: 12px; }
+.fp-hero-text .lead { font-size: clamp(13px, .9vw, 15px); color: #dce6f1; max-width: 600px; margin: 0 auto; }
 .intro-logo { display: inline-block; background: #fff; padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); margin-bottom: 20px; }
 .intro-logo img { width: 190px; height: auto; }
 .scroll-cue { position: absolute; z-index: 2; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
@@ -945,8 +950,8 @@ html.fp-anim .fp-sec.is-active .scroll-cue.fp-item { transform: translateX(-50%)
 @media (max-aspect-ratio: 1/1) { .fp-hero .fp-video { object-position: 97% 50%; } .fp-products .fp-video { object-position: 100% 50%; } }
 @media (max-height: 820px) and (min-width: 761px) {
   .intro-logo { padding: 8px 12px; margin-bottom: 14px; } .intro-logo img { width: 150px; }
-  .fp-hero-text h1 { font-size: clamp(22px, 2.2vw, 30px); margin-bottom: 10px; }
-  .fp-hero-text .lead { font-size: 14px; }
+  .fp-hero-text h1 { font-size: clamp(19px, 1.7vw, 25px); margin-bottom: 8px; }
+  .fp-hero-text .lead { font-size: 13px; }
   .scroll-cue i { height: 24px; }
 }
 @media (max-width: 900px) {
@@ -958,8 +963,8 @@ html.fp-anim .fp-sec.is-active .scroll-cue.fp-item { transform: translateX(-50%)
 @media (max-width: 760px) {
   .fp-hero-text { top: 50%; transform: translate(-50%, -50%); width: calc(100% - 2 * var(--gutter)); }
   .intro-logo { padding: 8px 12px; margin-bottom: 16px; } .intro-logo img { width: 150px; }
-  .fp-hero-text h1 { font-size: clamp(21px, 6vw, 26px); }
-  .fp-hero-text .lead { font-size: 14px; }
+  .fp-hero-text h1 { font-size: clamp(19px, 5.2vw, 23px); }
+  .fp-hero-text .lead { font-size: 13px; }
   .fp-products .brand-strip > .wrap { padding: 10px 14px; gap: 6px 18px; }
   .fp-products .line-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .fp-products .line-media { height: clamp(60px, 11vh, 110px); }
@@ -1031,3 +1036,24 @@ html.fp-anim .fp-sec.is-active .scroll-cue.fp-item { transform: translateX(-50%)
 .fp-products .line-brands .line-brand:hover { color: #fff; border-color: #fff; }
 .fp-products .line-brands .line-brand[aria-pressed="true"] { color: var(--navy-700); background: #fff; border-color: #fff; }
 @media (max-width: 760px) { .line-brands { gap: 6px; } .line-brands .line-brand { font-size: 12px; padding: 3px 11px; } }
+/* 2026-12-17 홈 1화면 배치 — 글 묶음(로고 → 영문 보조 문구 → 제목 → 소개문)은 흐름 배치, 아래에 SCROLL DOWN 자리를 비워 둠(겹치지 않게).
+   PC(가로 화면): 로고 위 여백 = 화면 높이의 50% 고정 → 동영상 속 "BUSINESS NETWORKING / DSS CO., LTD."(화면 높이의 약 48%까지)를 가리지 않음.
+   글자·로고 크기는 화면 높이에 맞춰 줄어들어 낮은 화면에서도 SCROLL DOWN 위에 들어감.
+   휴대폰·세로 화면: 동영상 문구가 화면 밖이라 위·아래 여백을 같게 해 가운데 정렬. */
+.fp-hero { padding-bottom: clamp(56px, calc(var(--fp-h) * .11), 110px); }
+.fp-hero::before { content: ""; flex: none; height: calc(var(--fp-h) * .5); }
+.fp-hero-text { position: relative; left: auto; top: auto; transform: none; margin: 0 auto; flex: none; }
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .intro-logo { padding: clamp(4px, calc(var(--fp-h) * .009), 9px) clamp(7px, calc(var(--fp-h) * .014), 14px); margin-bottom: clamp(6px, calc(var(--fp-h) * .014), 14px); }
+  .intro-logo img { width: clamp(90px, calc(var(--fp-h) * .17), 170px); }
+  .fp-hero-text .eyebrow { font-size: clamp(9px, calc(var(--fp-h) * .014), 13px); margin-bottom: clamp(4px, calc(var(--fp-h) * .008), 8px); }
+  .eyebrow-stack { row-gap: clamp(0px, calc(var(--fp-h) * .003), 3px); }
+  .fp-hero-text h1 { font-size: clamp(15px, calc(var(--fp-h) * .029), 30px); margin-bottom: clamp(4px, calc(var(--fp-h) * .01), 10px); }
+  .fp-hero-text .lead { font-size: clamp(11px, calc(var(--fp-h) * .0155), 15px); max-width: 660px; }
+  .scroll-cue { gap: clamp(3px, calc(var(--fp-h) * .008), 8px); font-size: clamp(10px, calc(var(--fp-h) * .013), 12px); bottom: clamp(10px, calc(var(--fp-h) * .02), 18px); }
+  .scroll-cue i { height: clamp(14px, calc(var(--fp-h) * .04), 40px); }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .fp-hero { padding-bottom: 96px; }
+  .fp-hero::before, .fp-hero::after { content: ""; flex: 1 1 0; height: auto; min-height: 12px; }
+}
